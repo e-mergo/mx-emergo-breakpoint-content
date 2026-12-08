@@ -50,6 +50,7 @@ const getRange = (breakpoint, unit) => {
  * @param {String}    options.class           Mendix widget class name.
  * @param {Object}    options.style           Mendix widget element styles.
  * @param {String}    options.widthSource     Width source attribute.
+ * @param {Object}    options.parentSelector  Parent selector expression.
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
  * @param {String}    options.unit            Width unit attribute.
@@ -62,6 +63,7 @@ export function BreakpointContent({
     class: className,
     style,
     widthSource,
+    parentSelector,
     matchMode,
     inactiveContent,
     unit,
@@ -75,6 +77,8 @@ export function BreakpointContent({
             className={className}
             style={style}
             widthSource={widthSource}
+            parentSelector={parentSelector?.value?.trim()}
+            isParentSelectorLoading={"loading" === parentSelector?.status}
             matchMode={matchMode}
             inactiveContent={inactiveContent}
             unit={unit}

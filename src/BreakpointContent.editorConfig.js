@@ -1,4 +1,4 @@
-import { hideNestedPropertiesIn } from "@mendix/pluggable-widgets-tools";
+import { hideNestedPropertiesIn, hidePropertiesIn } from "@mendix/pluggable-widgets-tools";
 import { getBreakpointCaption, getDesignTimeRange, parseNameExpression } from "./util/breakpoints";
 import { getFallbackCaption, getFallbackIntervals, getUncoveredParts, toInterval } from "./util/range-coverage";
 import { getRangePreset } from "./util/range-presets";
@@ -14,6 +14,11 @@ import { getRangePreset } from "./util/range-presets";
  * @return {Properties} Widget properties
  */
 export function getProperties(values, defaultProperties, target) {
+    // The parent selector only applies to parent measuring
+    if ("parent" !== values.widthSource) {
+        hidePropertiesIn(defaultProperties, values, ["parentSelector"]);
+    }
+
     // Preset ranges have fixed widths
     values.breakpoints.forEach((breakpoint, index) => {
         if (getRangePreset(breakpoint.range)) {

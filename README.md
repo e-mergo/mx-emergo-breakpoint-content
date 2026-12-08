@@ -22,6 +22,7 @@ Set which width is compared with the breakpoints.
 
 -   **Viewport** This mode uses the width of the browser window. Each breakpoint set is matched with a CSS media query, so the breakpoints behave exactly like the media queries of your theme, including the scrollbar width and browser zoom. The widget only updates when the window is resized across a breakpoint. The media queries use the range syntax (`width < 768px`), which is supported by all current browsers.
 -   **Container** This mode uses the content width of the widget itself, like CSS container queries. Use this mode when the content depends on the space available in a column, sidebar or pop-up rather than on the screen size. The widget then takes the width available to it: the full width of its parent in common layouts, or the space left by the other widgets in a flex row. See Styling.
+-   **Parent element** This mode uses the content width of an element around the widget, like a layout grid column or a container. The width of that element does not depend on the content of the widget, so the content cannot switch back and forth between sets. Set the _Parent selector_ to a CSS selector, like `'.mx-layoutgrid-col'` or `'.sidebar'`, to measure the closest element around the widget that matches it. Leave it empty to measure the direct parent element. When the selector is invalid or matches no element around the widget, the direct parent is measured and a warning is logged in the browser console. Check in the browser that the measured element has the width you expect, as Mendix can place wrapper elements between widgets.
 
 ### Show
 
@@ -82,7 +83,7 @@ Optionally set the widgets that are shown when no breakpoint set matches the wid
 
 When the shown breakpoint sets or the fallback content have no widgets, the widget is not rendered, so it takes no space and adds no spacing to the page. In Hide mode of _Inactive content_ the widget is hidden instead, so hidden content keeps its state.
 
-In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
+In Parent element mode the widget is hidden instead, as it needs its element to find the measured parent. In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
 
 ### Visibility
 
@@ -126,6 +127,7 @@ The widget can be styled through CSS in your project's theme styles.
 -   **widget-breakpoint-content** defines the widget's wrapper element.
 -   **widget-breakpoint-content-viewport** is added to the wrapper element when it measures the viewport.
 -   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
+-   **widget-breakpoint-content-parent** is added to the wrapper element when it measures an element around it.
 -   **widget-breakpoint-content-empty** is added to the wrapper element in Container mode while the shown content has no widgets. See Empty content.
 -   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
 
@@ -158,7 +160,7 @@ The Range presets use the default Atlas UI breakpoints of 576px, 768px, 992px an
 
 ### Why does the content flicker between two breakpoint sets in Container mode?
 
-In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again.
+In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget.
 
 ### Why does the On change action receive empty values?
 

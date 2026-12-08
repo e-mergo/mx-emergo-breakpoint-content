@@ -12,26 +12,71 @@ import { isWidthInRange } from "./breakpoints";
 const getContentWidth = element => {
     const computed = window.getComputedStyle(element);
 
-    return element.clientWidth - parseFloat(computed.paddingLeft) - parseFloat(computed.paddingRight);
+    return element.clientWidth - (parseFloat(computed.paddingLeft) || 0) - (parseFloat(computed.paddingRight) || 0);
+};
+
+/**
+ * Return the element to measure
+ *
+ * Without parent measuring, the widget element itself is measured. Otherwise the closest
+ * ancestor that matches the selector is measured, or the direct parent without selector.
+ * When the selector is invalid or matches no ancestor, the direct parent is measured.
+ *
+ * @param  {HTMLElement} element         Widget element.
+ * @param  {Boolean}     isParent        Whether to measure an ancestor of the element.
+ * @param  {String}      parentSelector  CSS selector of the ancestor, or empty for the direct parent.
+ * @return {HTMLElement} Element to measure, or null when there is none
+ */
+const getMeasuredElement = (element, isParent, parentSelector) => {
+    if (!isParent) {
+        return element;
+    }
+
+    const parent = element.parentElement;
+
+    if (!parent || !parentSelector) {
+        return parent;
+    }
+
+    try {
+        const ancestor = parent.closest(parentSelector);
+
+        if (ancestor) {
+            return ancestor;
+        }
+
+        console.warn(
+            `Breakpoint Content: no parent element matches "${parentSelector}", the direct parent is measured.`
+        );
+    } catch {
+        console.warn(`Breakpoint Content: "${parentSelector}" is not a valid selector, the direct parent is measured.`);
+    }
+
+    return parent;
 };
 
 /**
  * Hook that returns whether the content width of an element is in each of a list of ranges
  *
- * The returned ref callback must be set on the element to measure. The element is
- * observed for resizes, but the component only re-renders when a range starts or
+ * The returned ref callback must be set on the widget element. That element, or one of
+ * its ancestors, is observed for resizes, but the component only re-renders when a range starts or
  * stops matching, not on every resize. The matches are undefined until the element
  * is mounted, which is measured before the browser paints.
  *
  * @since 1.0.0
  *
- * @param  {Boolean} isEnabled Whether to measure the element.
- * @param  {Array}   ranges    Ranges with `minWidth` and `maxWidth` in pixels.
- * @return {Array}   Ref callback for the measured element and whether each range matches
+ * @param  {Boolean} isEnabled      Whether to measure the element.
+ * @param  {Array}   ranges         Ranges with `minWidth` and `maxWidth` in pixels.
+ * @param  {Boolean} isParent       Whether to measure an ancestor instead of the element itself.
+ * @param  {String}  parentSelector CSS selector of the ancestor, or empty for the direct parent.
+ * @return {Array}   Ref callback for the widget element and whether each range matches
  */
-export function useElementMatches(isEnabled, ranges) {
+export function useElementMatches(isEnabled, ranges, isParent, parentSelector) {
     const [element, setElement] = useState(null);
-    const observedElement = isEnabled ? element : null;
+    const observedElement = useMemo(
+        () => (isEnabled && element ? getMeasuredElement(element, isParent, parentSelector) : null),
+        [isEnabled, element, isParent, parentSelector]
+    );
 
     // Compare the ranges by value, so a new array with the same ranges keeps the snapshot function
     const rangesKey = JSON.stringify(ranges.map(range => [range.minWidth ?? null, range.maxWidth ?? null]));

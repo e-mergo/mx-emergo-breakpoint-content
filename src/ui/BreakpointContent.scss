@@ -32,7 +32,9 @@
     }
 }
 
-// Hidden widget in Viewport mode that keeps hidden content, which theme classes must not show
-.widget-breakpoint-content-viewport[hidden] {
+// Hidden widget without visible content, which theme classes must not show. Container mode
+// is never hidden, as it measures its own width.
+.widget-breakpoint-content-viewport[hidden],
+.widget-breakpoint-content-parent[hidden] {
     display: none !important;
 }

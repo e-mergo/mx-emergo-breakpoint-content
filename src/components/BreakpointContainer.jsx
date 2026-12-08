@@ -26,8 +26,9 @@ const FALLBACK_KEY = "fallback";
  * been shown, in a wrapper that is hidden while its set does not match.
  *
  * When the visible sets or the fallback content have no content, the widget is not
- * rendered in viewport mode, or hidden when it keeps hidden content. In container mode
- * the element stays to measure its width, marked with an empty class.
+ * rendered in viewport mode, or hidden when it keeps hidden content or needs its element
+ * to find the measured parent. In container mode the element stays to measure its
+ * width, marked with an empty class.
  *
  * The names of the shown sets are set as the `data-breakpoint` attribute, for styling.
  *
@@ -35,7 +36,9 @@ const FALLBACK_KEY = "fallback";
  *
  * @param {String}    options.className       Widget class name.
  * @param {Object}    options.style           Widget element styles.
- * @param {String}    options.widthSource     Either "viewport" or "container".
+ * @param {String}    options.widthSource     Either "viewport", "container" or "parent".
+ * @param {String}    options.parentSelector  CSS selector of the measured ancestor in parent mode, or empty for the direct parent.
+ * @param {Boolean}   options.isParentSelectorLoading Whether the parent selector is still loading.
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove" or "hide".
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
@@ -48,6 +51,8 @@ export function BreakpointContainer({
     className,
     style,
     widthSource,
+    parentSelector,
+    isParentSelectorLoading,
     matchMode,
     inactiveContent,
     unit,
@@ -57,16 +62,20 @@ export function BreakpointContainer({
     onChange
 }) {
     const isViewport = "viewport" === widthSource;
+    const isParent = "parent" === widthSource;
 
     // The container is measured in pixels, so convert widths in em like media queries do
     const pixelsPerUnit = !isViewport && "em" === unit ? getDefaultFontSize() : 1;
     const toPixels = value => (undefined === value ? undefined : value * pixelsPerUnit);
     const [ref, containerMatches] = useElementMatches(
-        !isViewport,
+        // Wait for the selector, to measure the right element from the start
+        !isViewport && !(isParent && isParentSelectorLoading),
         breakpoints.map(breakpoint => ({
             minWidth: toPixels(breakpoint.minWidth),
             maxWidth: toPixels(breakpoint.maxWidth)
-        }))
+        })),
+        isParent,
+        parentSelector
     );
     const viewportMatches = useMediaQueryMatches(
         isViewport ? breakpoints.map(breakpoint => toMediaQuery(breakpoint.minWidth, breakpoint.maxWidth, unit)) : []
@@ -140,7 +149,7 @@ export function BreakpointContainer({
                 matching && (matching.length ? matching.map(breakpoint => breakpoint.activeClass) : fallbackClass)
             )}
             style={style}
-            hidden={isEmpty && isViewport}
+            hidden={isEmpty && "container" !== widthSource}
         >
             {content}
         </div>
