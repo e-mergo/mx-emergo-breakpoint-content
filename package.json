@@ -1,0 +1,47 @@
+{
+    "name": "breakpointcontent",
+    "widgetName": "BreakpointContent",
+    "version": "1.0.0",
+    "description": "Mendix custom widget for rendering widget content between configured breakpoints.",
+    "author": "E-mergo, Laurens Offereins",
+    "engines": {
+        "node": ">=22"
+    },
+    "license": "MIT",
+    "config": {
+        "projectPath": "../../<ProjectFolder>",
+        "mendixHost": "http://localhost:8080",
+        "developmentPort": 3000
+    },
+    "packagePath": "emergo",
+    "scripts": {
+        "start": "pluggable-widgets-tools start:server",
+        "dev": "pluggable-widgets-tools start:web",
+        "build": "pluggable-widgets-tools build:web",
+        "lint": "pluggable-widgets-tools lint",
+        "lint:fix": "pluggable-widgets-tools lint:fix",
+        "prerelease": "npm run lint",
+        "release": "pluggable-widgets-tools release:web"
+    },
+    "devDependencies": {
+        "@mendix/pluggable-widgets-tools": "^11.16.1"
+    },
+    "dependencies": {
+        "big.js": "^6.2.2",
+        "classnames": "^2.5.1"
+    },
+    "resolutions": {
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "react-dom": "19.3.0",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0"
+    },
+    "overrides": {
+        "react": "19.3.0",
+        "react-native": "0.88.0",
+        "react-dom": "19.3.0",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0"
+    }
+}

@@ -1,0 +1,33 @@
+:root {
+    // Flex sizing in Container mode, when the widget is placed in a flex layout
+    --widget-breakpoint-content-container-flex: 1 1 0%;
+}
+
+.widget-breakpoint-content {
+    // Allow shrinking in flex and grid layouts, so the container can follow its parent
+    min-width: 0;
+}
+
+// Take the available width, so the measured width does not depend on the shown content.
+// In block layouts the element already fills its parent, including its margins. In flex rows
+// it takes the space left by its siblings, instead of growing or shrinking with its content.
+.widget-breakpoint-content-container {
+    flex: var(--widget-breakpoint-content-container-flex);
+}
+
+// Studio Pro design mode preview
+.widget-breakpoint-content-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+// Wrapper of a set when inactive content is hidden. It does not take part in the layout, so the
+// content is laid out as if it were a direct child of the widget.
+.widget-breakpoint-content-set {
+    display: contents;
+
+    &[hidden] {
+        display: none;
+    }
+}

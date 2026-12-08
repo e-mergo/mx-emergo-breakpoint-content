@@ -1,0 +1,147 @@
+# Breakpoint Content
+
+Mendix custom widget for rendering widget content between configured breakpoints
+
+**Breakpoint Content** is a Mendix widget created by [E-mergo](https://www.e-mergo.nl). Use this widget to show different widgets depending on the available width. Configure any number of breakpoint sets, each with a minimum width, a maximum width and its own widget content. The widget compares the width of the browser window or of the widget's own container with each set, and only renders the content of the sets that match.
+
+In contrast with hiding content through CSS classes (like Atlas UI's `hide-phone` and `hide-desktop`), content of sets that do not match is not rendered at all. Widgets that are not shown do not load data or run their logic, and form fields are not duplicated on the page. Optionally the widget keeps content on the page once it has been shown, to keep its state when the width changes.
+
+This widget is [hosted on GitHub](https://github.com/e-mergo/mx-emergo-breakpoint-content). You can report bugs and discuss features on the [issues page](https://github.com/e-mergo/mx-emergo-breakpoint-content/issues).
+
+## Disclaimer
+
+This widget is created free of charge for Mendix developers, personal or professional. E-mergo developers aim to maintain the functionality of this widget with each new release of Mendix. However, this product does not ship with any warranty of support. If you require any updates to the widget or would like to request additional features, please inquire for E-mergo's commercial plans for supporting your widget needs at support@e-mergo.nl.
+
+## Features
+
+Below is a detailed description of the available features of this widget.
+
+### Measure width of
+
+Set which width is compared with the breakpoints.
+
+-   **Viewport** This mode uses the width of the browser window. Each breakpoint set is matched with a CSS media query, so the breakpoints behave exactly like the media queries of your theme, including the scrollbar width and browser zoom. The widget only updates when the window is resized across a breakpoint. The media queries use the range syntax (`width < 768px`), which is supported by all current browsers.
+-   **Container** This mode uses the content width of the widget itself, like CSS container queries. Use this mode when the content depends on the space available in a column, sidebar or pop-up rather than on the screen size. The widget then takes the width available to it: the full width of its parent in common layouts, or the space left by the other widgets in a flex row. See Styling.
+
+### Show
+
+Set which breakpoint sets show their content when more than one set matches the width.
+
+-   **All matching** This mode shows the content of every matching set, in the order of the list.
+-   **First matching** This mode only shows the content of the first matching set in the list. Use this mode to define sets from the most to the least specific, ending with a set without minimum and maximum width as the default.
+
+### Inactive content
+
+Set what happens to the content of a set that no longer matches the width.
+
+-   **Remove** This mode takes the content off the page. Its widgets are loaded again when the set matches again, and any state, like unsaved input in a text box that is not linked to an attribute or the scroll position of a list, is lost.
+-   **Hide** This mode keeps the content on the page once it has been shown, and hides it while the set does not match. Input, scroll position and loaded data are kept when the width changes back. Content of a set is only loaded when the set is first shown, so sets that never match are never loaded. Hidden widgets keep running their logic, like refreshing their data.
+
+### Breakpoint sets
+
+Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
+
+-   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action and shown in Studio Pro. Studio Pro warns when two sets have the same name.
+-   **Range** The widths at which the content is shown. Pick a preset that follows the device sizes of Atlas UI, or Custom to set the minimum and maximum width yourself. The presets match the Atlas helper classes like `hide-phone`:
+    -   **Phone** below 768px
+    -   **Tablet** from 768px up to 992px
+    -   **Desktop** from 992px
+    -   **Phone and tablet** below 992px
+    -   **Tablet and desktop** from 768px
+-   **Minimum width** Only for the Custom range. The width in pixels from which the content is shown. The minimum width is inclusive. Leave empty for no minimum.
+-   **Maximum width** Only for the Custom range. The width in pixels from which the content is no longer shown. The maximum width is exclusive, so adjacent sets like 0–768 and 768–992 never match the same width. Leave empty for no maximum.
+-   **Active class** Optional class names that the widget has while the set is shown, like `'layout-mobile'`. See Styling.
+-   **Content** The widgets shown when the width is between the minimum and maximum width.
+
+The widths are expressions, so they can be dynamic. A set whose widths are still being evaluated is not shown until they are known, while the other sets are already shown. In First matching mode the widget waits when such a set comes before the first matching set, as it could turn out to be the first match. The fallback content is only shown once all widths are known, so it does not flash before a set that turns out to match.
+
+When a set stays visible while the width changes, its content is kept as it is. When a set stops matching, its content is removed or hidden, see Inactive content.
+
+### Fallback content
+
+Optionally set the widgets that are shown when no breakpoint set matches the width. Set the _Fallback class_ to add class names to the widget while the fallback content is shown.
+
+### Visibility
+
+Set the visibility of the widget like any other widget.
+
+### Events: On change
+
+Optionally set an action that runs when the matching breakpoint sets change, for example to store the current layout in an attribute or to close a sidebar when the layout switches to mobile. The action also runs once when the widget is first shown, so the app always knows which set is shown. The action receives these variables:
+
+-   **Position** The position of the first matching set in the list, starting at 1, or 0 when the fallback content is shown.
+-   **Name** The name of the first matching set, or empty when the fallback content is shown.
+-   **Names** The names of all matching sets, separated by commas. Use this in All matching mode, where more than one set can be shown.
+
+When the action cannot run at the moment of the change, like while the data it needs is still loading, or while the action from the previous change is still running, it runs as soon as it can, for the latest change only. The action waits until the names and widths of all sets are known, so it does not run for content that is only shown while other sets are loading.
+
+## Usage
+
+Follow these steps to add the widget to your Mendix project:
+
+1. Download the Widget from the Mendix Marketplace in Studio Pro.
+2. Insert the Widget in a page.
+3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px.
+4. Run the app and resize the browser window.
+
+In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown.
+
+Studio Pro checks the configuration and reports when:
+
+-   a set has a maximum width that is not larger than its minimum width;
+-   a set is never shown in First matching mode, because the sets before it already match all its widths;
+-   a set has no content and no other effect;
+-   fallback content is set, but the sets match all widths;
+-   two sets have the same name.
+
+Only fixed widths and names can be checked, as other expressions cannot be evaluated in Studio Pro.
+
+## Styling
+
+The widget can be styled through CSS in your project's theme styles.
+
+-   **widget-breakpoint-content** defines the widget's wrapper element.
+-   **widget-breakpoint-content-viewport** is added to the wrapper element when it measures the viewport.
+-   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
+-   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
+
+The _Active class_ of each shown breakpoint set is added to the wrapper element, or the _Fallback class_ when no set matches. Use these classes to style the surroundings of the content per breakpoint, for example `.layout-mobile .card { padding: 8px; }`. The classes are added once the matching sets are known.
+
+In Container mode, avoid active classes that change the width of the widget itself, like margins or a fixed width. The widget would then measure a new width, which can match another set again.
+
+The widget does not add any styling of its own to the content. One CSS custom property controls the sizing of the widget in Container mode, when it is placed in a flex layout:
+
+```
+// Flex sizing in Container mode. Default: 1 1 0%, which takes the space left by the other widgets in a flex row
+--widget-breakpoint-content-container-flex
+```
+
+Keep a flex basis that does not depend on the content, like `0%` or a fixed width. With `auto`, the widget width follows its content, which can make the content switch between sets.
+
+## FAQ
+
+### My theme uses other breakpoints than Atlas UI. Can I use the presets?
+
+The Range presets use the default Atlas UI breakpoints of 768px and 992px. When your theme changes the `$screen-md` or `$screen-lg` variables, use the Custom range with the widths of your theme instead.
+
+### Why does the content flicker between two breakpoint sets in Container mode?
+
+In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again.
+
+### Why does the On change action receive empty values?
+
+In Mendix versions before 11.17.0, action variables are empty when the widget is placed inside a snippet. This is an issue in Mendix that is fixed in 11.17.0. Upgrade to Mendix 11.17.0 or newer, or place the widget directly on the page.
+
+### Can I get support for this widget?
+
+E-mergo provides paid support through standard support contracts. For other scenarios, you can post your bugs or questions in the widget's GitHub repository.
+
+### Can you add feature X?
+
+Requests for additional features can be posted in the widget's GitHub repository. Depending on your own code samples and the availability of E-mergo developers your request may be considered and included.
+
+## Changelog
+
+#### 1.0.0 - Unreleased - Mendix 11.6.0
+
+-   Initial release.
