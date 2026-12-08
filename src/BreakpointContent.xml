@@ -152,6 +152,19 @@
                 </property>
             </propertyGroup>
             <propertyGroup caption="Events">
+                <property key="activeAttribute" type="attribute" required="false">
+                    <caption>Active set attribute</caption>
+                    <description
+                    >Attribute that the widget sets to the shown breakpoint set, before the On change action runs. A String attribute gets the names of the shown sets, separated by commas. An Integer or Long attribute gets the position of the first shown set, starting at 1, or 0 when the fallback content is shown. An Enumeration attribute gets the name of the first shown set, which must equal the key of an enumeration value.</description>
+                    <prompt
+                    >Stores which breakpoint set is shown in an attribute, so other widgets can use it, for example for conditional visibility.</prompt>
+                    <attributeTypes>
+                        <attributeType name="String" />
+                        <attributeType name="Integer" />
+                        <attributeType name="Long" />
+                        <attributeType name="Enum" />
+                    </attributeTypes>
+                </property>
                 <property key="onChange" type="action" required="false">
                     <caption>On change</caption>
                     <description

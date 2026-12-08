@@ -3,6 +3,7 @@ import classNames from "classnames";
 import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
 import { getDefaultFontSize } from "../util/default-font-size";
 import { hasContent } from "../util/has-content";
+import { useActiveAttribute } from "../util/use-active-attribute";
 import { useChangeAction } from "../util/use-change-action";
 import { useElementMatches } from "../util/use-element-matches";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
@@ -45,6 +46,7 @@ const FALLBACK_KEY = "fallback";
  * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading` and `isNameLoading`.
  * @param {ReactNode} options.fallbackContent Content rendered when no set matches.
  * @param {String}    options.fallbackClass   Class names added when no set matches.
+ * @param {Object}    options.activeAttribute Attribute set to the matching sets, or undefined when not set.
  * @param {Object}    options.onChange        Action run when the matching sets change, or undefined when not set.
  */
 export function BreakpointContainer({
@@ -59,6 +61,7 @@ export function BreakpointContainer({
     breakpoints,
     fallbackContent,
     fallbackClass,
+    activeAttribute,
     onChange
 }) {
     const isViewport = "viewport" === widthSource;
@@ -90,6 +93,8 @@ export function BreakpointContainer({
     // Only run the action once all sets are known, so it does not run for an intermediate result
     const isSettled = !breakpoints.some(breakpoint => breakpoint.isLoading || breakpoint.isNameLoading);
 
+    // Set the attribute before the action runs, so the action can use the new value
+    useActiveAttribute(activeAttribute, isSettled ? matching : undefined);
     useChangeAction(onChange, isSettled ? matching : undefined);
 
     // Keys of the visible content: the matching sets, or else the fallback content

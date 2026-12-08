@@ -89,6 +89,16 @@ In Parent element mode the widget is hidden instead, as it needs its element to 
 
 Set the visibility of the widget like any other widget.
 
+### Events: Active set attribute
+
+Optionally set an attribute that the widget keeps up to date with the shown breakpoint set. Other widgets can then use the attribute, like for conditional visibility, without an On change action. The value depends on the attribute type:
+
+-   **String** The names of the shown sets, separated by commas. In First matching mode this is the name of the shown set. Empty when the fallback content is shown.
+-   **Integer** or **Long** The position of the first shown set in the list, starting at 1, or 0 when the fallback content is shown.
+-   **Enumeration** The name of the first shown set. Give the sets names that equal the keys of the enumeration values, like `'Mobile'` for a key Mobile. When the name is not a key, or the fallback content is shown, the attribute is emptied and a warning is logged in the browser console.
+
+The attribute is set once the names and widths of all sets are known, and only when its value changes, so the object is not changed without need. It is set before the On change action runs, so the action can use the new value. The widget does not set read-only attributes, like in a data view that is not editable. As the widget keeps the attribute up to date, do not change the attribute in other places.
+
 ### Events: On change
 
 Optionally set an action that runs when the matching breakpoint sets change, for example to store the current layout in an attribute or to close a sidebar when the layout switches to mobile. The action also runs once when the widget is first shown, so the app always knows which set is shown. The action receives these variables:

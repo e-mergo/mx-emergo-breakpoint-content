@@ -57,6 +57,7 @@ const getRange = (breakpoint, unit) => {
  * @param {Array}     options.breakpoints     Breakpoint sets attribute.
  * @param {ReactNode} options.fallbackContent Fallback content widgets.
  * @param {Object}    options.fallbackClass   Fallback class expression.
+ * @param {Object}    options.activeAttribute Active set attribute.
  * @param {Object}    options.onChange        On change action.
  */
 export function BreakpointContent({
@@ -70,6 +71,7 @@ export function BreakpointContent({
     breakpoints,
     fallbackContent,
     fallbackClass,
+    activeAttribute,
     onChange
 }) {
     return (
@@ -95,6 +97,7 @@ export function BreakpointContent({
             }))}
             fallbackContent={fallbackContent}
             fallbackClass={fallbackClass?.value}
+            activeAttribute={activeAttribute}
             onChange={onChange}
         />
     );
