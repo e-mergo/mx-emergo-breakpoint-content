@@ -61,6 +61,12 @@ When a set stays visible while the width changes, its content is kept as it is. 
 
 Optionally set the widgets that are shown when no breakpoint set matches the width. Set the _Fallback class_ to add class names to the widget while the fallback content is shown.
 
+### Empty content
+
+When the shown breakpoint sets or the fallback content have no widgets, the widget is not rendered, so it takes no space and adds no spacing to the page. In Hide mode of _Inactive content_ the widget is hidden instead, so hidden content keeps its state.
+
+In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
+
 ### Visibility
 
 Set the visibility of the widget like any other widget.
@@ -103,6 +109,7 @@ The widget can be styled through CSS in your project's theme styles.
 -   **widget-breakpoint-content** defines the widget's wrapper element.
 -   **widget-breakpoint-content-viewport** is added to the wrapper element when it measures the viewport.
 -   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
+-   **widget-breakpoint-content-empty** is added to the wrapper element in Container mode while the shown content has no widgets. See Empty content.
 -   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
 
 The _Active class_ of each shown breakpoint set is added to the wrapper element, or the _Fallback class_ when no set matches. Use these classes to style the surroundings of the content per breakpoint, for example `.layout-mobile .card { padding: 8px; }`. The classes are added once the matching sets are known.

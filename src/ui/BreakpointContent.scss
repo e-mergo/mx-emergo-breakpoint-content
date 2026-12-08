@@ -31,3 +31,8 @@
         display: none;
     }
 }
+
+// Hidden widget in Viewport mode that keeps hidden content, which theme classes must not show
+.widget-breakpoint-content-viewport[hidden] {
+    display: none !important;
+}

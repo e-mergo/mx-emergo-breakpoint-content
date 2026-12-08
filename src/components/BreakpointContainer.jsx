@@ -1,6 +1,7 @@
 import { createElement, Fragment } from "react";
 import classNames from "classnames";
 import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
+import { hasContent } from "../util/has-content";
 import { useChangeAction } from "../util/use-change-action";
 import { useElementMatches } from "../util/use-element-matches";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
@@ -22,6 +23,10 @@ const FALLBACK_KEY = "fallback";
  * Each set keeps its key, so content that stays visible across a resize is not
  * remounted. When inactive content is hidden, content stays on the page once it has
  * been shown, in a wrapper that is hidden while its set does not match.
+ *
+ * When the visible sets or the fallback content have no content, the widget is not
+ * rendered in viewport mode, or hidden when it keeps hidden content. In container mode
+ * the element stays to measure its width, marked with an empty class.
  *
  * @since 1.0.0
  *
@@ -73,11 +78,23 @@ export function BreakpointContainer({
     const isHideMode = "hide" === inactiveContent;
     const keptKeys = useShownKeys(isHideMode, visibleKeys);
 
-    // Render the kept content in list order, with the fallback content last
-    const content = [
+    // Content of the sets in list order, with the fallback content last
+    const nodes = [
         ...breakpoints.map(breakpoint => [breakpoint.key, breakpoint.content]),
         [FALLBACK_KEY, fallbackContent]
-    ]
+    ];
+    const isEmpty = !nodes.some(([key, node]) => visibleKeys.includes(key) && hasContent(node));
+
+    // Without visible content, the widget is not rendered, unless it is needed to keep hidden content
+    // or to measure its width
+    const hasKeptContent = nodes.some(([key, node]) => keptKeys.includes(key) && hasContent(node));
+
+    if (isEmpty && isViewport && !hasKeptContent) {
+        return null;
+    }
+
+    // Render the kept content
+    const content = nodes
         .filter(([key]) => keptKeys.includes(key))
         .map(([key, node]) =>
             isHideMode ? (
@@ -95,11 +112,13 @@ export function BreakpointContainer({
             className={classNames(
                 "widget-breakpoint-content",
                 `widget-breakpoint-content-${widthSource}`,
+                { "widget-breakpoint-content-empty": isEmpty },
                 className,
                 // Add the classes of the shown sets, or of the fallback content
                 matching && (matching.length ? matching.map(breakpoint => breakpoint.activeClass) : fallbackClass)
             )}
             style={style}
+            hidden={isEmpty && isViewport}
         >
             {content}
         </div>
