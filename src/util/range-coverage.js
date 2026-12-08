@@ -34,8 +34,10 @@ export function getUncoveredParts([start, end], intervals) {
     const gaps = [];
     let position = start;
 
-    // Walk the intervals from low to high, skipping over the covered widths
-    [...intervals]
+    // Walk the intervals from low to high, skipping over the covered widths. Empty
+    // intervals, where the start is not below the end, cover nothing.
+    intervals
+        .filter(([intervalStart, intervalEnd]) => intervalStart < intervalEnd)
         .sort((a, b) => a[0] - b[0])
         .forEach(([intervalStart, intervalEnd]) => {
             if (intervalStart > position && position < end) {
@@ -57,11 +59,12 @@ export function getUncoveredParts([start, end], intervals) {
  *
  * @since 1.0.0
  *
- * @param  {Array} breakpoints Breakpoint set property values from Studio Pro.
- * @return {Array} Start and end of each uncovered interval, or undefined when a set has dynamic widths
+ * @param  {Array}  breakpoints Breakpoint set property values from Studio Pro.
+ * @param  {String} unit        Either "px" or "em".
+ * @return {Array}  Start and end of each uncovered interval, or undefined when a set has dynamic widths
  */
-export function getFallbackIntervals(breakpoints) {
-    const intervals = breakpoints.map(breakpoint => toInterval(getDesignTimeRange(breakpoint)));
+export function getFallbackIntervals(breakpoints, unit) {
+    const intervals = breakpoints.map(breakpoint => toInterval(getDesignTimeRange(breakpoint, unit)));
 
     if (intervals.some(interval => undefined === interval)) {
         return undefined;
@@ -78,17 +81,18 @@ export function getFallbackIntervals(breakpoints) {
  * @since 1.0.0
  *
  * @param  {Array}  breakpoints Breakpoint set property values from Studio Pro.
+ * @param  {String} unit        Either "px" or "em".
  * @return {String} Caption
  */
-export function getFallbackCaption(breakpoints) {
-    const intervals = getFallbackIntervals(breakpoints);
+export function getFallbackCaption(breakpoints, unit) {
+    const intervals = getFallbackIntervals(breakpoints, unit);
 
     if (undefined === intervals) {
         return "Fallback content";
     }
 
     return intervals.length
-        ? `Fallback content: ${intervals.map(formatInterval).join(", ")}`
+        ? `Fallback content: ${intervals.map(interval => formatInterval(interval, unit)).join(", ")}`
         : "Fallback content: never shown";
 }
 
@@ -98,8 +102,9 @@ export function getFallbackCaption(breakpoints) {
  * @since 1.0.0
  *
  * @param  {Array}  interval Start and end of the interval.
+ * @param  {String} unit     Either "px" or "em".
  * @return {String} Interval description
  */
-export function formatInterval([start, end]) {
-    return formatRange(0 === start ? undefined : start, Infinity === end ? undefined : end);
+export function formatInterval([start, end], unit) {
+    return formatRange(0 === start ? undefined : start, Infinity === end ? undefined : end, unit);
 }

@@ -40,6 +40,17 @@
                         <enumerationValue key="first">First matching</enumerationValue>
                     </enumerationValues>
                 </property>
+                <property key="unit" type="enumeration" defaultValue="px">
+                    <caption>Unit</caption>
+                    <description
+                    >Unit of the breakpoint widths. Em follows the text size that the user set in the browser, so larger text switches to a smaller layout earlier. In em, the Range presets are divided by 16, like 48em for 768px.</description>
+                    <prompt
+                    >Pixels uses fixed widths. Em scales the breakpoints with the browser text size, which helps users with larger text.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="px">Pixels</enumerationValue>
+                        <enumerationValue key="em">Em</enumerationValue>
+                    </enumerationValues>
+                </property>
                 <property key="inactiveContent" type="enumeration" defaultValue="remove">
                     <caption>Inactive content</caption>
                     <description
@@ -90,18 +101,18 @@
                             <property key="minWidth" type="expression" required="false">
                                 <caption>Minimum width</caption>
                                 <description
-                                >Width in pixels from which the content is shown, inclusive. Leave empty for no minimum.</description>
+                                >Width from which the content is shown, inclusive, in the unit of the widget. Leave empty for no minimum.</description>
                                 <prompt
-                                >Sets the smallest width in pixels at which the content is shown. Empty means no minimum.</prompt>
-                                <returnType type="Integer" />
+                                >Sets the smallest width at which the content is shown. Empty means no minimum.</prompt>
+                                <returnType type="Decimal" />
                             </property>
                             <property key="maxWidth" type="expression" required="false">
                                 <caption>Maximum width</caption>
                                 <description
-                                >Width in pixels up to which the content is shown, exclusive. Leave empty for no maximum.</description>
+                                >Width up to which the content is shown, exclusive, in the unit of the widget. Leave empty for no maximum.</description>
                                 <prompt
-                                >Sets the width in pixels from which the content is no longer shown. Empty means no maximum.</prompt>
-                                <returnType type="Integer" />
+                                >Sets the width from which the content is no longer shown. Empty means no maximum.</prompt>
+                                <returnType type="Decimal" />
                             </property>
                             <property key="activeClass" type="expression" required="false">
                                 <caption>Active class</caption>

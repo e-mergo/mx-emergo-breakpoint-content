@@ -30,6 +30,15 @@ Set which breakpoint sets show their content when more than one set matches the 
 -   **All matching** This mode shows the content of every matching set, in the order of the list.
 -   **First matching** This mode only shows the content of the first matching set in the list. Use this mode to define sets from the most to the least specific, ending with a set without minimum and maximum width as the default.
 
+### Unit
+
+Set the unit of the breakpoint widths.
+
+-   **Pixels** The widths are fixed, like the breakpoints of Atlas UI.
+-   **Em** The widths follow the text size that the user set in the browser. When a user sets a larger text size, the widget switches to a smaller layout earlier, so the larger text still fits. This improves accessibility for users with low vision.
+
+In Em, 1em is the default text size of the browser, which is 16px unless the user changed it, like in CSS media queries. Page styles like the font size of the theme do not change it. The Range presets are divided by 16, like 48em for Phone instead of 768px, so at the default text size they match the same widths. Container mode converts the measured width with the same text size.
+
 ### Inactive content
 
 Set what happens to the content of a set that no longer matches the width.
@@ -56,8 +65,8 @@ Add a breakpoint set for each range of widths that shows its own content. Each s
     -   **Large** from 992px up to 1200px
     -   **Extra large** from 1200px
     -   **Small and up** from 576px
--   **Minimum width** Only for the Custom range. The width in pixels from which the content is shown. The minimum width is inclusive. Leave empty for no minimum.
--   **Maximum width** Only for the Custom range. The width in pixels from which the content is no longer shown. The maximum width is exclusive, so adjacent sets like 0–768 and 768–992 never match the same width. Leave empty for no maximum.
+-   **Minimum width** Only for the Custom range. The width from which the content is shown, in the _Unit_ of the widget, like `768` or `37.5`. The minimum width is inclusive. Leave empty for no minimum.
+-   **Maximum width** Only for the Custom range. The width from which the content is no longer shown, in the _Unit_ of the widget. The maximum width is exclusive, so adjacent sets like 0–768 and 768–992 never match the same width. Leave empty for no maximum.
 -   **Active class** Optional class names that the widget has while the set is shown, like `'layout-mobile'`. See Styling.
 -   **Content** The widgets shown when the width is between the minimum and maximum width.
 

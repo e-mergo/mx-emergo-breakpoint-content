@@ -56,7 +56,7 @@ export function check(values) {
     const isFirstMode = "first" === values.matchMode;
 
     values.breakpoints.forEach((breakpoint, index) => {
-        const { minWidth, maxWidth } = getDesignTimeRange(breakpoint);
+        const { minWidth, maxWidth } = getDesignTimeRange(breakpoint, values.unit);
 
         // Require a range that can contain any width
         if ("number" === typeof minWidth && "number" === typeof maxWidth && minWidth >= maxWidth) {
@@ -74,7 +74,7 @@ export function check(values) {
         if (isFirstMode && interval && interval[0] < interval[1]) {
             const earlierIntervals = values.breakpoints
                 .slice(0, index)
-                .map(earlier => toInterval(getDesignTimeRange(earlier)))
+                .map(earlier => toInterval(getDesignTimeRange(earlier, values.unit)))
                 .filter(Boolean);
 
             if (!getUncoveredParts(interval, earlierIntervals).length) {
@@ -122,7 +122,7 @@ export function check(values) {
     });
 
     // Report fallback content that is never shown
-    if (values.fallbackContent?.widgetCount && 0 === getFallbackIntervals(values.breakpoints)?.length) {
+    if (values.fallbackContent?.widgetCount && 0 === getFallbackIntervals(values.breakpoints, values.unit)?.length) {
         problems.push({
             property: "fallbackContent",
             severity: "warning",
@@ -172,9 +172,17 @@ export function getPreview(values, isDarkMode, version) {
             ...values.breakpoints.map(breakpoint => ({
                 type: "Selectable",
                 object: breakpoint,
-                child: getDropZonePreview(getBreakpointCaption(breakpoint), breakpoint.content, "Breakpoint content")
+                child: getDropZonePreview(
+                    getBreakpointCaption(breakpoint, values.unit),
+                    breakpoint.content,
+                    "Breakpoint content"
+                )
             })),
-            getDropZonePreview(getFallbackCaption(values.breakpoints), values.fallbackContent, "Fallback content")
+            getDropZonePreview(
+                getFallbackCaption(values.breakpoints, values.unit),
+                values.fallbackContent,
+                "Fallback content"
+            )
         ]
     };
 }

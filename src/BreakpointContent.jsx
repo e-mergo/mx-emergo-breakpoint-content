@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { BreakpointContainer } from "./components/BreakpointContainer";
-import { getRangePreset } from "./util/range-presets";
+import { getPresetRange, getRangePreset } from "./util/range-presets";
 import "./ui/BreakpointContent.scss";
 
 /**
@@ -31,13 +31,14 @@ const getWidthExpressions = breakpoint =>
  * Return the range of a breakpoint set
  *
  * @param  {Object} breakpoint Breakpoint set attribute.
- * @return {Object} Range with `minWidth` and `maxWidth` in pixels
+ * @param  {String} unit       Either "px" or "em".
+ * @return {Object} Range with `minWidth` and `maxWidth` in the unit
  */
-const getRange = breakpoint => {
+const getRange = (breakpoint, unit) => {
     const preset = getRangePreset(breakpoint.range);
 
     return preset
-        ? { minWidth: preset.minWidth, maxWidth: preset.maxWidth }
+        ? getPresetRange(preset, unit)
         : { minWidth: toWidth(breakpoint.minWidth), maxWidth: toWidth(breakpoint.maxWidth) };
 };
 
@@ -51,6 +52,7 @@ const getRange = breakpoint => {
  * @param {String}    options.widthSource     Width source attribute.
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
+ * @param {String}    options.unit            Width unit attribute.
  * @param {Array}     options.breakpoints     Breakpoint sets attribute.
  * @param {ReactNode} options.fallbackContent Fallback content widgets.
  * @param {Object}    options.fallbackClass   Fallback class expression.
@@ -62,6 +64,7 @@ export function BreakpointContent({
     widthSource,
     matchMode,
     inactiveContent,
+    unit,
     breakpoints,
     fallbackContent,
     fallbackClass,
@@ -74,11 +77,12 @@ export function BreakpointContent({
             widthSource={widthSource}
             matchMode={matchMode}
             inactiveContent={inactiveContent}
+            unit={unit}
             breakpoints={breakpoints.map((breakpoint, index) => ({
                 key: index,
                 position: index + 1,
                 name: breakpoint.name?.value ?? "",
-                ...getRange(breakpoint),
+                ...getRange(breakpoint, unit),
                 activeClass: breakpoint.activeClass?.value,
                 content: breakpoint.content,
                 // Each set waits for its own expressions

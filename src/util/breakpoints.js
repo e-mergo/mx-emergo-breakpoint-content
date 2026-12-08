@@ -1,4 +1,4 @@
-import { getRangePreset } from "./range-presets";
+import { getPresetRange, getRangePreset } from "./range-presets";
 
 /**
  * Return whether a width lies between the breakpoints of a set
@@ -25,18 +25,19 @@ export function isWidthInRange(width, minWidth, maxWidth) {
  *
  * @since 1.0.0
  *
- * @param  {Number} minWidth Minimum width in pixels, or undefined for no minimum.
- * @param  {Number} maxWidth Maximum width in pixels, or undefined for no maximum.
+ * @param  {Number} minWidth Minimum width, or undefined for no minimum.
+ * @param  {Number} maxWidth Maximum width, or undefined for no maximum.
+ * @param  {String} unit     Either "px" or "em".
  * @return {String} Media query
  */
-export function toMediaQuery(minWidth, maxWidth) {
+export function toMediaQuery(minWidth, maxWidth, unit) {
     const conditions = [];
 
     if (undefined !== minWidth) {
-        conditions.push(`(width >= ${minWidth}px)`);
+        conditions.push(`(width >= ${minWidth}${unit})`);
     }
     if (undefined !== maxWidth) {
-        conditions.push(`(width < ${maxWidth}px)`);
+        conditions.push(`(width < ${maxWidth}${unit})`);
     }
 
     return conditions.length ? conditions.join(" and ") : "all";
@@ -90,17 +91,19 @@ export function getMatchingBreakpoints(breakpoints, matches, matchMode) {
 /**
  * Return a readable description of the range of a breakpoint set
  *
- * Numbers are shown in pixels. Other values, like expressions that cannot be
+ * Numbers are shown in the unit. Other values, like expressions that cannot be
  * evaluated in Studio Pro, are shown as they are.
  *
  * @since 1.0.0
  *
  * @param  {Number|String} minWidth Minimum width, or undefined for no minimum.
  * @param  {Number|String} maxWidth Maximum width, or undefined for no maximum.
+ * @param  {String}        unit     Either "px" or "em".
  * @return {String} Range description
  */
-export function formatRange(minWidth, maxWidth) {
-    const format = value => ("number" === typeof value ? `${value}px` : value);
+export function formatRange(minWidth, maxWidth, unit) {
+    // Round to prevent long decimals, like for presets in em
+    const format = value => ("number" === typeof value ? `${Math.round(value * 1000) / 1000}${unit}` : value);
     const hasMin = undefined !== minWidth;
     const hasMax = undefined !== maxWidth;
 
@@ -126,11 +129,12 @@ export function formatRange(minWidth, maxWidth) {
  * @since 1.0.0
  *
  * @param  {Object} breakpoint Breakpoint set property values from Studio Pro.
+ * @param  {String} unit       Either "px" or "em".
  * @return {String} Caption
  */
-export function getBreakpointCaption(breakpoint) {
-    const { minWidth, maxWidth } = getDesignTimeRange(breakpoint);
-    const range = formatRange(minWidth, maxWidth);
+export function getBreakpointCaption(breakpoint, unit) {
+    const { minWidth, maxWidth } = getDesignTimeRange(breakpoint, unit);
+    const range = formatRange(minWidth, maxWidth, unit);
 
     // Label the set with its name, or else with its preset
     const label = parseNameExpression(breakpoint.name)?.text ?? getRangePreset(breakpoint.range)?.caption;
@@ -146,13 +150,14 @@ export function getBreakpointCaption(breakpoint) {
  * @since 1.0.0
  *
  * @param  {Object} breakpoint Breakpoint set property values from Studio Pro.
- * @return {Object} Range with `minWidth` and `maxWidth`, see {@link parseWidthExpression}
+ * @param  {String} unit       Either "px" or "em".
+ * @return {Object} Range with `minWidth` and `maxWidth` in the unit, see {@link parseWidthExpression}
  */
-export function getDesignTimeRange(breakpoint) {
+export function getDesignTimeRange(breakpoint, unit) {
     const preset = getRangePreset(breakpoint.range);
 
     return preset
-        ? { minWidth: preset.minWidth, maxWidth: preset.maxWidth }
+        ? getPresetRange(preset, unit)
         : { minWidth: parseWidthExpression(breakpoint.minWidth), maxWidth: parseWidthExpression(breakpoint.maxWidth) };
 }
 
@@ -183,8 +188,8 @@ export function parseNameExpression(expression) {
 /**
  * Return the design-time value of a width expression
  *
- * Expressions cannot be evaluated in Studio Pro. Integer literals are returned as
- * numbers, other expressions as their text.
+ * Expressions cannot be evaluated in Studio Pro. Number literals, like 768 or 37.5,
+ * are returned as numbers, other expressions as their text.
  *
  * @since 1.0.0
  *
@@ -198,5 +203,5 @@ export function parseWidthExpression(expression) {
         return undefined;
     }
 
-    return /^-?\d+$/.test(text) ? parseInt(text, 10) : text;
+    return /^-?\d+(\.\d+)?$/.test(text) ? parseFloat(text) : text;
 }

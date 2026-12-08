@@ -17,19 +17,20 @@ import styles from "./ui/BreakpointContent.scss";
  * @param {Object} options.styleObject     Mendix widget element styles.
  * @param {Array}  options.breakpoints     Breakpoint sets attribute.
  * @param {Object} options.fallbackContent Fallback content widgets.
+ * @param {String} options.unit            Width unit attribute.
  */
-export function preview({ class: className, styleObject, breakpoints, fallbackContent }) {
+export function preview({ class: className, styleObject, breakpoints, fallbackContent, unit }) {
     return (
         <div
             className={classNames("widget-breakpoint-content", "widget-breakpoint-content-preview", className)}
             style={styleObject}
         >
             {breakpoints.map((breakpoint, index) => (
-                <breakpoint.content.renderer key={index} caption={getBreakpointCaption(breakpoint)}>
+                <breakpoint.content.renderer key={index} caption={getBreakpointCaption(breakpoint, unit)}>
                     <div />
                 </breakpoint.content.renderer>
             ))}
-            <fallbackContent.renderer caption={getFallbackCaption(breakpoints)}>
+            <fallbackContent.renderer caption={getFallbackCaption(breakpoints, unit)}>
                 <div />
             </fallbackContent.renderer>
         </div>

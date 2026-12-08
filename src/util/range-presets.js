@@ -30,6 +30,33 @@ export const rangePresets = {
 };
 
 /**
+ * Pixels per em at the default browser text size, used to convert the presets to em
+ *
+ * @since 1.0.0
+ *
+ * @type {Number}
+ */
+export const PIXELS_PER_EM = 16;
+
+/**
+ * Return the range of a preset in a unit
+ *
+ * In em, the pixel widths are divided by 16, so at the default text size the preset
+ * matches the same widths as in pixels.
+ *
+ * @since 1.0.0
+ *
+ * @param  {Object} preset Preset, see {@link rangePresets}.
+ * @param  {String} unit   Either "px" or "em".
+ * @return {Object} Range with `minWidth` and `maxWidth` in the unit
+ */
+export function getPresetRange(preset, unit) {
+    const convert = value => (undefined === value || "em" !== unit ? value : value / PIXELS_PER_EM);
+
+    return { minWidth: convert(preset.minWidth), maxWidth: convert(preset.maxWidth) };
+}
+
+/**
  * Return the preset of a breakpoint set
  *
  * @since 1.0.0

@@ -1,6 +1,7 @@
 import { createElement, Fragment } from "react";
 import classNames from "classnames";
 import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
+import { getDefaultFontSize } from "../util/default-font-size";
 import { hasContent } from "../util/has-content";
 import { useChangeAction } from "../util/use-change-action";
 import { useElementMatches } from "../util/use-element-matches";
@@ -37,6 +38,7 @@ const FALLBACK_KEY = "fallback";
  * @param {String}    options.widthSource     Either "viewport" or "container".
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove" or "hide".
+ * @param {String}    options.unit            Unit of the widths, either "px" or "em".
  * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading` and `isNameLoading`.
  * @param {ReactNode} options.fallbackContent Content rendered when no set matches.
  * @param {String}    options.fallbackClass   Class names added when no set matches.
@@ -48,15 +50,26 @@ export function BreakpointContainer({
     widthSource,
     matchMode,
     inactiveContent,
+    unit,
     breakpoints,
     fallbackContent,
     fallbackClass,
     onChange
 }) {
     const isViewport = "viewport" === widthSource;
-    const [ref, containerMatches] = useElementMatches(!isViewport, breakpoints);
+
+    // The container is measured in pixels, so convert widths in em like media queries do
+    const pixelsPerUnit = !isViewport && "em" === unit ? getDefaultFontSize() : 1;
+    const toPixels = value => (undefined === value ? undefined : value * pixelsPerUnit);
+    const [ref, containerMatches] = useElementMatches(
+        !isViewport,
+        breakpoints.map(breakpoint => ({
+            minWidth: toPixels(breakpoint.minWidth),
+            maxWidth: toPixels(breakpoint.maxWidth)
+        }))
+    );
     const viewportMatches = useMediaQueryMatches(
-        isViewport ? breakpoints.map(breakpoint => toMediaQuery(breakpoint.minWidth, breakpoint.maxWidth)) : []
+        isViewport ? breakpoints.map(breakpoint => toMediaQuery(breakpoint.minWidth, breakpoint.maxWidth, unit)) : []
     );
 
     // Whether each set matches, or undefined while the container is not yet measured
