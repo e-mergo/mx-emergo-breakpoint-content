@@ -28,6 +28,8 @@ const FALLBACK_KEY = "fallback";
  * rendered in viewport mode, or hidden when it keeps hidden content. In container mode
  * the element stays to measure its width, marked with an empty class.
  *
+ * The names of the shown sets are set as the `data-breakpoint` attribute, for styling.
+ *
  * @since 1.0.0
  *
  * @param {String}    options.className       Widget class name.
@@ -106,9 +108,16 @@ export function BreakpointContainer({
             )
         );
 
+    // Names of the shown sets, separated by spaces, for CSS selectors like [data-breakpoint~="Mobile"]
+    const breakpointNames = (matching || [])
+        .map(breakpoint => breakpoint.name)
+        .filter(Boolean)
+        .join(" ");
+
     return (
         <div
             ref={ref}
+            data-breakpoint={breakpointNames || undefined}
             className={classNames(
                 "widget-breakpoint-content",
                 `widget-breakpoint-content-${widthSource}`,

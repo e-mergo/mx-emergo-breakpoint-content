@@ -63,7 +63,7 @@
                             <property key="name" type="expression" required="false">
                                 <caption>Name</caption>
                                 <description
-                                >Name of the set, passed to the On change action and shown in Studio Pro. Use a fixed text like 'Mobile'.</description>
+                                >Name of the set, passed to the On change action, set as the data-breakpoint attribute of the widget while the set is shown, and shown in Studio Pro. Use a fixed text without spaces like 'Mobile'.</description>
                                 <prompt>Names the breakpoint set, like 'Mobile' or 'Desktop'.</prompt>
                                 <returnType type="String" />
                             </property>

@@ -41,7 +41,7 @@ Set what happens to the content of a set that no longer matches the width.
 
 Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
 
--   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action and shown in Studio Pro. Studio Pro warns when two sets have the same name.
+-   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action, set as the `data-breakpoint` attribute of the widget while the set is shown (see Styling), and shown in Studio Pro. Studio Pro warns when two sets have the same name.
 -   **Range** The widths at which the content is shown. Pick a preset that follows the device sizes of Atlas UI, or Custom to set the minimum and maximum width yourself. The presets match the Atlas helper classes like `hide-phone`:
     -   **Phone** below 768px
     -   **Tablet** from 768px up to 992px
@@ -111,6 +111,14 @@ The widget can be styled through CSS in your project's theme styles.
 -   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
 -   **widget-breakpoint-content-empty** is added to the wrapper element in Container mode while the shown content has no widgets. See Empty content.
 -   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
+
+The _Name_ of each shown breakpoint set is set as the `data-breakpoint` attribute of the wrapper element, so you can style per breakpoint without configuring classes:
+
+```
+.widget-breakpoint-content[data-breakpoint="Mobile"] .card { padding: 8px; }
+```
+
+In All matching mode more than one set can be shown, and their names are separated by spaces. Use the `~=` selector to match one of them, like `[data-breakpoint~="Mobile"]`. This only works for names without spaces. Sets without a name are left out, and the attribute is not set while the fallback content is shown; use the _Fallback class_ for that.
 
 The _Active class_ of each shown breakpoint set is added to the wrapper element, or the _Fallback class_ when no set matches. Use these classes to style the surroundings of the content per breakpoint, for example `.layout-mobile .card { padding: 8px; }`. The classes are added once the matching sets are known.
 
