@@ -70,16 +70,21 @@
                             <property key="range" type="enumeration" defaultValue="custom">
                                 <caption>Range</caption>
                                 <description
-                                >The widths at which the content is shown. The presets follow the device sizes of Atlas UI: phone below 768px, tablet from 768px up to 992px, desktop from 992px. Custom uses the minimum and maximum width.</description>
+                                >The widths at which the content is shown. The presets follow the device sizes of Atlas UI (phone, tablet, desktop) and the tiers of its layout grid (extra small up to extra large). The upper width of each range is not included. Custom uses the minimum and maximum width.</description>
                                 <prompt
-                                >Picks an Atlas UI device range for the set, or Custom to set the minimum and maximum width.</prompt>
+                                >Picks an Atlas UI device or grid range for the set, or Custom to set the minimum and maximum width.</prompt>
                                 <enumerationValues>
                                     <enumerationValue key="custom">Custom</enumerationValue>
-                                    <enumerationValue key="phone">Phone</enumerationValue>
-                                    <enumerationValue key="tablet">Tablet</enumerationValue>
-                                    <enumerationValue key="desktop">Desktop</enumerationValue>
-                                    <enumerationValue key="phoneTablet">Phone and tablet</enumerationValue>
-                                    <enumerationValue key="tabletDesktop">Tablet and desktop</enumerationValue>
+                                    <enumerationValue key="phone">Phone (&lt; 768px)</enumerationValue>
+                                    <enumerationValue key="tablet">Tablet (768–992px)</enumerationValue>
+                                    <enumerationValue key="desktop">Desktop (≥ 992px)</enumerationValue>
+                                    <enumerationValue key="phoneTablet">Phone and tablet (&lt; 992px)</enumerationValue>
+                                    <enumerationValue key="tabletDesktop">Tablet and desktop (≥ 768px)</enumerationValue>
+                                    <enumerationValue key="extraSmall">Extra small (&lt; 576px)</enumerationValue>
+                                    <enumerationValue key="small">Small (576–768px)</enumerationValue>
+                                    <enumerationValue key="large">Large (992–1200px)</enumerationValue>
+                                    <enumerationValue key="extraLarge">Extra large (≥ 1200px)</enumerationValue>
+                                    <enumerationValue key="smallUp">Small and up (≥ 576px)</enumerationValue>
                                 </enumerationValues>
                             </property>
                             <property key="minWidth" type="expression" required="false">

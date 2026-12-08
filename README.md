@@ -42,12 +42,20 @@ Set what happens to the content of a set that no longer matches the width.
 Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
 
 -   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action, set as the `data-breakpoint` attribute of the widget while the set is shown (see Styling), and shown in Studio Pro. Studio Pro warns when two sets have the same name.
--   **Range** The widths at which the content is shown. Pick a preset that follows the device sizes of Atlas UI, or Custom to set the minimum and maximum width yourself. The presets match the Atlas helper classes like `hide-phone`:
+-   **Range** The widths at which the content is shown. Pick a preset that follows the device sizes or the layout grid of Atlas UI, or Custom to set the minimum and maximum width yourself. Studio Pro shows the widths of each preset. The device presets match the Atlas helper classes like `hide-phone`:
     -   **Phone** below 768px
     -   **Tablet** from 768px up to 992px
     -   **Desktop** from 992px
     -   **Phone and tablet** below 992px
     -   **Tablet and desktop** from 768px
+
+    The grid presets match the column tiers of the Atlas layout grid, like `col-sm` and `col-xl`. The medium tier equals Tablet, and the tiers from medium and from large equal Tablet and desktop and Desktop.
+
+    -   **Extra small** below 576px
+    -   **Small** from 576px up to 768px
+    -   **Large** from 992px up to 1200px
+    -   **Extra large** from 1200px
+    -   **Small and up** from 576px
 -   **Minimum width** Only for the Custom range. The width in pixels from which the content is shown. The minimum width is inclusive. Leave empty for no minimum.
 -   **Maximum width** Only for the Custom range. The width in pixels from which the content is no longer shown. The maximum width is exclusive, so adjacent sets like 0–768 and 768–992 never match the same width. Leave empty for no maximum.
 -   **Active class** Optional class names that the widget has while the set is shown, like `'layout-mobile'`. See Styling.
@@ -87,7 +95,7 @@ Follow these steps to add the widget to your Mendix project:
 
 1. Download the Widget from the Mendix Marketplace in Studio Pro.
 2. Insert the Widget in a page.
-3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px.
+3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes or grid tiers, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px.
 4. Run the app and resize the browser window.
 
 In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown.
@@ -137,7 +145,7 @@ Keep a flex basis that does not depend on the content, like `0%` or a fixed widt
 
 ### My theme uses other breakpoints than Atlas UI. Can I use the presets?
 
-The Range presets use the default Atlas UI breakpoints of 768px and 992px. When your theme changes the `$screen-md` or `$screen-lg` variables, use the Custom range with the widths of your theme instead.
+The Range presets use the default Atlas UI breakpoints of 576px, 768px, 992px and 1200px. When your theme changes the `$screen-sm`, `$screen-md`, `$screen-lg` or `$screen-xl` variables, use the Custom range with the widths of your theme instead.
 
 ### Why does the content flicker between two breakpoint sets in Container mode?
 
