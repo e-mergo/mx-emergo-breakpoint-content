@@ -49,7 +49,7 @@ const FALLBACK_KEY = "fallback";
  * @param {String}    options.inactiveContent Either "remove" or "hide".
  * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
- * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading` and `isNameLoading`.
+ * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading`, `isUnavailable` and `isNameLoading`.
  * @param {ReactNode} options.fallbackContent Content rendered when no set matches.
  * @param {String}    options.fallbackClass   Class names added when no set matches.
  * @param {Object}    options.activeAttribute Attribute set to the matching sets, or undefined when not set.

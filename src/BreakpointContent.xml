@@ -122,7 +122,7 @@
                             <property key="minWidth" type="expression" required="false">
                                 <caption>Minimum width</caption>
                                 <description
-                                >Width from which the content is shown, inclusive, in the unit of the widget. Leave empty for no minimum.</description>
+                                >Width from which the content is shown, inclusive, in the unit of the widget. Leave empty for no minimum. When the expression cannot be evaluated, the set is not shown.</description>
                                 <prompt
                                 >Sets the smallest width at which the content is shown. Empty means no minimum.</prompt>
                                 <returnType type="Decimal" />
@@ -130,7 +130,7 @@
                             <property key="maxWidth" type="expression" required="false">
                                 <caption>Maximum width</caption>
                                 <description
-                                >Width up to which the content is shown, exclusive, in the unit of the widget. Leave empty for no maximum.</description>
+                                >Width up to which the content is shown, exclusive, in the unit of the widget. Leave empty for no maximum. When the expression cannot be evaluated, the set is not shown.</description>
                                 <prompt
                                 >Sets the width from which the content is no longer shown. Empty means no maximum.</prompt>
                                 <returnType type="Decimal" />

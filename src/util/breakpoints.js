@@ -47,7 +47,9 @@ export function toMediaQuery(minWidth, maxWidth, unit) {
  * Return the breakpoint sets that match
  *
  * Sets whose widths are still loading (`isLoading`) are skipped until they are known,
- * so the other sets can already be shown. The result is undefined when it cannot be
+ * so the other sets can already be shown. Sets whose widths cannot be evaluated
+ * (`isUnavailable`), like when they use an attribute without an object, never match,
+ * instead of matching every width as an open range. The result is undefined when it cannot be
  * decided yet:
  * - in first matching mode, when a loading set comes before the first matching set,
  *   as the loading set could turn out to be the first match;
@@ -76,7 +78,7 @@ export function getMatchingBreakpoints(breakpoints, matches, matchMode) {
             }
 
             hasLoading = true;
-        } else if (matches[index]) {
+        } else if (matches[index] && !breakpoint.isUnavailable) {
             matching.push(breakpoint);
 
             if (isFirstMode) {

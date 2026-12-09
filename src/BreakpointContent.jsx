@@ -99,6 +99,8 @@ export function BreakpointContent({
                 content: breakpoint.content,
                 // Each set waits for its own expressions
                 isLoading: getWidthExpressions(breakpoint).some(value => "loading" === value?.status),
+                // A width that cannot be evaluated is not the same as no width, so the set never matches
+                isUnavailable: getWidthExpressions(breakpoint).some(value => "unavailable" === value?.status),
                 isNameLoading: "loading" === breakpoint.name?.status
             }))}
             fallbackContent={fallbackContent}
