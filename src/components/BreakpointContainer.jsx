@@ -7,6 +7,7 @@ import { useActiveAttribute } from "../util/use-active-attribute";
 import { useChangeAction } from "../util/use-change-action";
 import { useDelayedMatching } from "../util/use-delayed-matching";
 import { useElementMatches } from "../util/use-element-matches";
+import { useEnteringKeys } from "../util/use-entering-keys";
 import { useFocusRecovery } from "../util/use-focus-recovery";
 import { useKeptMatching } from "../util/use-kept-matching";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
@@ -36,7 +37,8 @@ const FALLBACK_KEY = "fallback";
  * width, marked with an empty class.
  *
  * With a switch delay, other sets are only shown once the width stayed in their range for
- * the delay, see {@link useDelayedMatching}.
+ * the delay, see {@link useDelayedMatching}. With the fade transition, content that appears
+ * with a switch is wrapped like hidden content and fades in, see {@link useEnteringKeys}.
  *
  * When the focused content is removed or hidden by a switch, focus moves to the first
  * focusable element of the shown content, see {@link useFocusRecovery}.
@@ -54,6 +56,7 @@ const FALLBACK_KEY = "fallback";
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove" or "hide".
  * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
+ * @param {String}    options.transition      Either "none" or "fade".
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
  * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading`, `isUnavailable` and `isNameLoading`.
  * @param {ReactNode} options.fallbackContent Content rendered when no set matches.
@@ -71,6 +74,7 @@ export function BreakpointContainer({
     matchMode,
     inactiveContent,
     switchDelay,
+    transition,
     unit,
     breakpoints,
     fallbackContent,
@@ -130,6 +134,10 @@ export function BreakpointContainer({
     // Keep keyboard users in place when the focused content is switched away
     useFocusRecovery(element, visibleKeys.join(","));
 
+    // Fade in the content that appears with a switch
+    const isFade = "fade" === transition;
+    const enteringKeys = useEnteringKeys(isFade, visibleKeys);
+
     // Content of the sets in list order, with the fallback content last
     const nodes = [
         ...breakpoints.map(breakpoint => [breakpoint.key, breakpoint.content]),
@@ -145,12 +153,18 @@ export function BreakpointContainer({
         return null;
     }
 
-    // Render the kept content
+    // Render the kept content, in a wrapper when it can be hidden or animated
     const content = nodes
         .filter(([key]) => keptKeys.includes(key))
         .map(([key, node]) =>
-            isHideMode ? (
-                <div key={key} className="widget-breakpoint-content-set" hidden={!visibleKeys.includes(key)}>
+            isHideMode || isFade ? (
+                <div
+                    key={key}
+                    className={classNames("widget-breakpoint-content-set", {
+                        "widget-breakpoint-content-set-enter": enteringKeys.includes(key)
+                    })}
+                    hidden={!visibleKeys.includes(key)}
+                >
                     {node}
                 </div>
             ) : (

@@ -1,6 +1,10 @@
 :root {
     // Flex sizing in Container mode, when the widget is placed in a flex layout
     --widget-breakpoint-content-container-flex: 1 1 0%;
+
+    // Fade transition of content that appears with a switch
+    --widget-breakpoint-content-transition-duration: 300ms;
+    --widget-breakpoint-content-transition-easing: ease-out;
 }
 
 .widget-breakpoint-content {
@@ -29,6 +33,23 @@
 
     &[hidden] {
         display: none;
+    }
+}
+
+// Fade in content that appears with a switch. The wrapper has no box of its own, so its children
+// are animated. The animation also runs when hidden content is shown again.
+.widget-breakpoint-content-set-enter > * {
+    animation: widget-breakpoint-content-fade-in var(--widget-breakpoint-content-transition-duration)
+        var(--widget-breakpoint-content-transition-easing);
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes widget-breakpoint-content-fade-in {
+    from {
+        opacity: 0;
     }
 }
 

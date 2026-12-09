@@ -55,6 +55,10 @@ Set what happens to the content of a set that no longer matches the width.
 
 Optionally wait before switching to the content of other breakpoint sets. Content only switches once the width stayed in the range of the other sets for the delay, in milliseconds. When the width changes back within the delay, nothing switches. This prevents content from switching back and forth, and reloading, while the window is resized or a side panel opens. The content on page load is shown right away. The Active set attribute, the On change action, the active classes and the `data-breakpoint` attribute follow the shown content. The default of 0 switches right away.
 
+### Switch transition
+
+Optionally let content fade in when it switches. With **Fade**, the content that appears after a switch fades in, like when the window is resized. The content on page load is shown right away, without fading. Content that is removed disappears right away. The fade is left out when the user has turned on reduced motion in the operating system. Change the duration and easing with CSS custom properties, see Styling. The default **None** switches without a transition.
+
 ### Breakpoint sets
 
 Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
@@ -154,7 +158,8 @@ The widget can be styled through CSS in your project's theme styles.
 -   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
 -   **widget-breakpoint-content-parent** is added to the wrapper element when it measures an element around it.
 -   **widget-breakpoint-content-empty** is added to the wrapper element in Container mode while the shown content has no widgets. See Empty content.
--   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
+-   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode, or with the Fade transition. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
+-   **widget-breakpoint-content-set-enter** is added to the wrapper of content that appeared with the last switch, with the Fade transition. Its child elements fade in.
 
 The _Name_ of each shown breakpoint set is set as the `data-breakpoint` attribute of the wrapper element, so you can style per breakpoint without configuring classes:
 
@@ -168,11 +173,17 @@ The _Active class_ of each shown breakpoint set is added to the wrapper element,
 
 In Container mode, avoid active classes that change the width of the widget itself, like margins or a fixed width. The widget would then measure a new width, which can match another set again.
 
-The widget does not add any styling of its own to the content. One CSS custom property controls the sizing of the widget in Container mode, when it is placed in a flex layout:
+The widget does not add any styling of its own to the content, other than the Fade transition. These CSS custom properties control the sizing of the widget in Container mode, when it is placed in a flex layout, and the Fade transition:
 
 ```
 // Flex sizing in Container mode. Default: 1 1 0%, which takes the space left by the other widgets in a flex row
 --widget-breakpoint-content-container-flex
+
+// Duration of the Fade transition. Default: 300ms
+--widget-breakpoint-content-transition-duration
+
+// Easing of the Fade transition. Default: ease-out
+--widget-breakpoint-content-transition-easing
 ```
 
 Keep a flex basis that does not depend on the content, like `0%` or a fixed width. With `auto`, the widget width follows its content, which can make the content switch between sets.

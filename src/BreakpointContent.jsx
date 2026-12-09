@@ -67,6 +67,7 @@ const getRange = (breakpoint, unit) => {
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
  * @param {Object}    options.switchDelay     Switch delay expression.
+ * @param {String}    options.transition      Switch transition attribute.
  * @param {String}    options.unit            Width unit attribute.
  * @param {Array}     options.breakpoints     Breakpoint sets attribute.
  * @param {ReactNode} options.fallbackContent Fallback content widgets.
@@ -83,6 +84,7 @@ export function BreakpointContent({
     matchMode,
     inactiveContent,
     switchDelay,
+    transition,
     unit,
     breakpoints,
     fallbackContent,
@@ -101,6 +103,7 @@ export function BreakpointContent({
             matchMode={matchMode}
             inactiveContent={inactiveContent}
             switchDelay={toNumber(switchDelay) || 0}
+            transition={transition}
             unit={unit}
             breakpoints={breakpoints.map((breakpoint, index) => ({
                 key: index,

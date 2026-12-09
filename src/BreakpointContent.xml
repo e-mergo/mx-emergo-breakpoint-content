@@ -83,6 +83,16 @@
                     <prompt>Milliseconds to wait before switching content, to prevent flicker while resizing.</prompt>
                     <returnType type="Integer" />
                 </property>
+                <property key="transition" type="enumeration" defaultValue="none">
+                    <caption>Switch transition</caption>
+                    <description
+                    >Fade lets the content that appears after a switch fade in. The content on page load is shown right away. The fade is left out when the user prefers reduced motion.</description>
+                    <prompt>Sets whether content fades in when it switches.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="none">None</enumerationValue>
+                        <enumerationValue key="fade">Fade</enumerationValue>
+                    </enumerationValues>
+                </property>
             </propertyGroup>
             <propertyGroup caption="Breakpoints">
                 <property key="breakpoints" type="object" isList="true" required="true">
