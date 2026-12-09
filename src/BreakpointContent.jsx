@@ -17,6 +17,18 @@ const toNumber = expression => {
 };
 
 /**
+ * Return whether an expression is loading without a value
+ *
+ * While an expression reloads, like after its object changed, it can still hold its
+ * previous value. That value is used meanwhile, so the expression only counts as
+ * loading while it has no value at all.
+ *
+ * @param  {Object}  expression Expression value, or undefined when not set.
+ * @return {Boolean} Whether the expression is loading without a value
+ */
+const isPending = expression => "loading" === expression?.status && undefined === expression.value;
+
+/**
  * Return the width expressions that apply to a breakpoint set
  *
  * Preset ranges have fixed widths, so their width expressions are ignored.
@@ -98,10 +110,10 @@ export function BreakpointContent({
                 activeClass: breakpoint.activeClass?.value,
                 content: breakpoint.content,
                 // Each set waits for its own expressions
-                isLoading: getWidthExpressions(breakpoint).some(value => "loading" === value?.status),
+                isLoading: getWidthExpressions(breakpoint).some(isPending),
                 // A width that cannot be evaluated is not the same as no width, so the set never matches
                 isUnavailable: getWidthExpressions(breakpoint).some(value => "unavailable" === value?.status),
-                isNameLoading: "loading" === breakpoint.name?.status
+                isNameLoading: isPending(breakpoint.name)
             }))}
             fallbackContent={fallbackContent}
             fallbackClass={fallbackClass?.value}

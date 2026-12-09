@@ -7,6 +7,7 @@ import { useActiveAttribute } from "../util/use-active-attribute";
 import { useChangeAction } from "../util/use-change-action";
 import { useDelayedMatching } from "../util/use-delayed-matching";
 import { useElementMatches } from "../util/use-element-matches";
+import { useKeptMatching } from "../util/use-kept-matching";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
 import { useShownKeys } from "../util/use-shown-keys";
 
@@ -21,7 +22,8 @@ const FALLBACK_KEY = "fallback";
  * of the widget itself. In both modes the widget only re-renders when a breakpoint
  * is crossed. When no set matches, the fallback content is rendered. Sets whose widths
  * are still loading are left out until they are known, see {@link getMatchingBreakpoints}.
- * While the matches cannot be decided yet, nothing is rendered.
+ * While the matches cannot be decided yet, nothing is rendered. Once all widths have been
+ * known, the shown sets stay shown while widths reload, see {@link useKeptMatching}.
  *
  * Each set keeps its key, so content that stays visible across a resize is not
  * remounted. When inactive content is hidden, content stays on the page once it has
@@ -99,7 +101,8 @@ export function BreakpointContainer({
 
     // Only match once the width is known, to prevent showing the wrong content
     const currentMatching = undefined === matches ? undefined : getMatchingBreakpoints(breakpoints, matches, matchMode);
-    const matching = useDelayedMatching(breakpoints, currentMatching, switchDelay);
+    const keptMatching = useKeptMatching(breakpoints, currentMatching);
+    const matching = useDelayedMatching(breakpoints, keptMatching, switchDelay);
 
     // Only run the action once all sets are known, so it does not run for an intermediate result
     const isSettled = !breakpoints.some(breakpoint => breakpoint.isLoading || breakpoint.isNameLoading);

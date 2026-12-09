@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-
-/**
- * Return the keys of breakpoint sets as one string, for comparing
- *
- * @param  {Array}  matching Matching breakpoint sets, or undefined when not known.
- * @return {String} Keys separated by commas, or undefined when not known
- */
-const toKeys = matching => (undefined === matching ? undefined : matching.map(breakpoint => breakpoint.key).join(","));
+import { getBreakpointsByKeys, getMatchingKeys } from "./breakpoints";
 
 /**
  * Hook that delays switching to other matching breakpoint sets
@@ -18,13 +11,13 @@ const toKeys = matching => (undefined === matching ? undefined : matching.map(br
  *
  * @since 1.0.0
  *
- * @param  {Array}  breakpoints Breakpoint sets with `key` and `isLoading`.
+ * @param  {Array}  breakpoints Breakpoint sets with `key`.
  * @param  {Array}  matching    Matching breakpoint sets, or undefined when not known.
  * @param  {Number} delay       Delay in milliseconds, or 0 to switch right away.
  * @return {Array}  Matching breakpoint sets to show, or undefined when not known
  */
 export function useDelayedMatching(breakpoints, matching, delay) {
-    const keys = toKeys(matching);
+    const keys = getMatchingKeys(matching);
     const isDelayed = delay > 0 && undefined !== keys;
     const [shownKeys, setShownKeys] = useState(keys);
 
@@ -49,8 +42,6 @@ export function useDelayedMatching(breakpoints, matching, delay) {
         return matching;
     }
 
-    // Return the current sets, so changed names and classes apply right away
-    const shownKeyList = shownKeys ? shownKeys.split(",") : [];
-
-    return breakpoints.filter(breakpoint => !breakpoint.isLoading && shownKeyList.includes(String(breakpoint.key)));
+    // Shown sets whose widths reload stay shown, see {@link useKeptMatching}
+    return getBreakpointsByKeys(breakpoints, shownKeys);
 }

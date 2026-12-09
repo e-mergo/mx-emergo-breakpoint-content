@@ -91,6 +91,35 @@ export function getMatchingBreakpoints(breakpoints, matches, matchMode) {
 }
 
 /**
+ * Return the keys of matching breakpoint sets as one string, for comparing
+ *
+ * @since 1.0.0
+ *
+ * @param  {Array}  matching Matching breakpoint sets with `key`, or undefined when not known.
+ * @return {String} Keys separated by commas, or undefined when not known
+ */
+export function getMatchingKeys(matching) {
+    return undefined === matching ? undefined : matching.map(breakpoint => breakpoint.key).join(",");
+}
+
+/**
+ * Return the breakpoint sets of matching keys
+ *
+ * Returns the current sets, so changed names and classes apply right away.
+ *
+ * @since 1.0.0
+ *
+ * @param  {Array}  breakpoints Breakpoint sets with `key`.
+ * @param  {String} keys        Keys separated by commas, see {@link getMatchingKeys}.
+ * @return {Array}  Breakpoint sets with one of the keys
+ */
+export function getBreakpointsByKeys(breakpoints, keys) {
+    const keyList = keys ? keys.split(",") : [];
+
+    return breakpoints.filter(breakpoint => keyList.includes(String(breakpoint.key)));
+}
+
+/**
  * Return a readable description of the range of a breakpoint set
  *
  * Numbers are shown in the unit. Other values, like expressions that cannot be
