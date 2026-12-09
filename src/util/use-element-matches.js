@@ -1,19 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isWidthInRange } from "./breakpoints";
-
-/**
- * Return the content width of an element
- *
- * Excludes the padding, like the width used by CSS container queries.
- *
- * @param  {HTMLElement} element Element to measure.
- * @return {Number}      Content width in pixels
- */
-const getContentWidth = element => {
-    const computed = window.getComputedStyle(element);
-
-    return element.clientWidth - (parseFloat(computed.paddingLeft) || 0) - (parseFloat(computed.paddingRight) || 0);
-};
+import { createElementWidthStore } from "./element-width-store";
 
 // Names of the CSS custom properties that hold the measured width
 const WIDTH_PROPERTY = "--widget-breakpoint-content-width";
@@ -65,7 +52,8 @@ const getMeasuredElement = (element, isParent, parentSelector) => {
  * The returned ref callback must be set on the widget element. That element, or one of
  * its ancestors, is observed for resizes, but the component only re-renders when a range starts or
  * stops matching, not on every resize. The matches are undefined until the element
- * is mounted, which is measured before the browser paints.
+ * is mounted, which is measured before the browser paints. After that the width comes
+ * from one resize observer, so renders do not read the layout, see {@link createElementWidthStore}.
  *
  * When the width is exposed, the measured width is set on the widget element as CSS custom
  * properties, in whole pixels. They are set directly on the element, so they do not
@@ -87,38 +75,32 @@ export function useElementMatches(isEnabled, ranges, isParent, parentSelector, i
         [isEnabled, element, isParent, parentSelector]
     );
 
-    // Compare the ranges by value, so a new array with the same ranges keeps the snapshot function
-    const rangesKey = JSON.stringify(ranges.map(range => [range.minWidth ?? null, range.maxWidth ?? null]));
-
-    const subscribe = useCallback(
-        onChange => {
-            if (!observedElement) {
-                return () => {};
-            }
-
-            const observer = new ResizeObserver(onChange);
-
-            observer.observe(observedElement);
-
-            return () => observer.disconnect();
-        },
+    // Holds the width of the measured element, shared by the matches and the exposed width
+    const widthStore = useMemo(
+        () => (observedElement ? createElementWidthStore(observedElement) : null),
         [observedElement]
     );
 
-    // Snapshots must be equal while nothing changed, so return a string instead of a new array
+    // Compare the ranges by value, so a new array with the same ranges keeps the snapshot function
+    const rangesKey = JSON.stringify(ranges.map(range => [range.minWidth ?? null, range.maxWidth ?? null]));
+
+    const subscribe = useCallback(onChange => (widthStore ? widthStore.subscribe(onChange) : () => {}), [widthStore]);
+
+    // Snapshots must be equal while nothing changed, so return a string instead of a new array. The
+    // snapshot is read on every render, so it uses the stored width instead of reading the layout.
     const getSnapshot = useCallback(() => {
-        if (!observedElement) {
+        if (!widthStore) {
             return null;
         }
 
-        const width = getContentWidth(observedElement);
+        const width = widthStore.getWidth();
 
         return JSON.parse(rangesKey)
             .map(([minWidth, maxWidth]) =>
                 isWidthInRange(width, minWidth ?? undefined, maxWidth ?? undefined) ? "1" : "0"
             )
             .join("");
-    }, [observedElement, rangesKey]);
+    }, [widthStore, rangesKey]);
 
     const snapshot = useSyncExternalStore(subscribe, getSnapshot);
 
@@ -129,13 +111,13 @@ export function useElementMatches(isEnabled, ranges, isParent, parentSelector, i
 
     // Set the width before the browser paints, and again on each resize that changes it
     useLayoutEffect(() => {
-        if (!isWidthExposed || !observedElement || !element) {
+        if (!isWidthExposed || !widthStore || !element) {
             return undefined;
         }
 
         let lastWidth;
         const update = () => {
-            const width = Math.round(getContentWidth(observedElement));
+            const width = Math.round(widthStore.getWidth());
 
             if (width !== lastWidth) {
                 lastWidth = width;
@@ -146,16 +128,15 @@ export function useElementMatches(isEnabled, ranges, isParent, parentSelector, i
 
         update();
 
-        const observer = new ResizeObserver(update);
-
-        observer.observe(observedElement);
+        // Share the resize observer of the matches
+        const unsubscribe = widthStore.subscribe(update);
 
         return () => {
-            observer.disconnect();
+            unsubscribe();
             element.style.removeProperty(WIDTH_PROPERTY);
             element.style.removeProperty(WIDTH_VALUE_PROPERTY);
         };
-    }, [isWidthExposed, observedElement, element]);
+    }, [isWidthExposed, widthStore, element]);
 
     return [setElement, matches];
 }
