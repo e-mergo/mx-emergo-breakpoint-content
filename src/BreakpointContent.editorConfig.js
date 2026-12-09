@@ -6,6 +6,7 @@ import {
     parseWidthExpression
 } from "./util/breakpoints";
 import { getFallbackCaption, getFallbackIntervals, getUncoveredParts, toInterval } from "./util/range-coverage";
+import { getPreviewSetIndex } from "./util/preview-set";
 import { getRangePreset } from "./util/range-presets";
 
 // Captions of the Measure width of options, as shown in Studio Pro
@@ -149,6 +150,18 @@ export function check(values) {
             property: "switchDelay",
             severity: "warning",
             message: "The switch delay is negative, so the content switches right away. Use 0 or more milliseconds."
+        });
+    }
+
+    // Report a preview set that does not exist, as design mode then shows all sets
+    const count = values.breakpoints.length;
+    const previewSet = values.previewSet;
+
+    if (previewSet && undefined === getPreviewSetIndex(previewSet, count)) {
+        problems.push({
+            property: "previewSet",
+            severity: "warning",
+            message: `There is no breakpoint set at position ${previewSet}, so design mode shows all sets. Use a position from 1 to ${count}, or 0 for all sets.`
         });
     }
 

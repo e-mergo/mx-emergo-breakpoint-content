@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import classNames from "classnames";
 import { getBreakpointCaption } from "./util/breakpoints";
+import { getPreviewSetIndex } from "./util/preview-set";
 import { getFallbackCaption } from "./util/range-coverage";
 import styles from "./ui/BreakpointContent.scss";
 
@@ -9,7 +10,7 @@ import styles from "./ui/BreakpointContent.scss";
  *
  * Renders the drop zones of every breakpoint set and the fallback content in design
  * mode, each captioned with its range. The width is not measured, as all content
- * must stay editable.
+ * must stay editable. With a Preview set, only the drop zone of that set is rendered.
  *
  * @since 1.0.0
  *
@@ -18,21 +19,29 @@ import styles from "./ui/BreakpointContent.scss";
  * @param {Array}  options.breakpoints     Breakpoint sets attribute.
  * @param {Object} options.fallbackContent Fallback content widgets.
  * @param {String} options.unit            Width unit attribute.
+ * @param {Number} options.previewSet      Preview set position, or 0 for all sets.
  */
-export function preview({ class: className, styleObject, breakpoints, fallbackContent, unit }) {
+export function preview({ class: className, styleObject, breakpoints, fallbackContent, unit, previewSet }) {
+    const previewIndex = getPreviewSetIndex(previewSet, breakpoints.length);
+    const isAllSets = undefined === previewIndex;
+
     return (
         <div
             className={classNames("widget-breakpoint-content", "widget-breakpoint-content-preview", className)}
             style={styleObject}
         >
-            {breakpoints.map((breakpoint, index) => (
-                <breakpoint.content.renderer key={index} caption={getBreakpointCaption(breakpoint, unit)}>
+            {breakpoints.map((breakpoint, index) =>
+                isAllSets || index === previewIndex ? (
+                    <breakpoint.content.renderer key={index} caption={getBreakpointCaption(breakpoint, unit)}>
+                        <div />
+                    </breakpoint.content.renderer>
+                ) : null
+            )}
+            {isAllSets ? (
+                <fallbackContent.renderer caption={getFallbackCaption(breakpoints, unit)}>
                     <div />
-                </breakpoint.content.renderer>
-            ))}
-            <fallbackContent.renderer caption={getFallbackCaption(breakpoints, unit)}>
-                <div />
-            </fallbackContent.renderer>
+                </fallbackContent.renderer>
+            ) : null}
         </div>
     );
 }

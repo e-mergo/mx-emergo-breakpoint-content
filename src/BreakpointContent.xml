@@ -200,6 +200,14 @@
                     </actionVariables>
                 </property>
             </propertyGroup>
+            <propertyGroup caption="Studio Pro">
+                <property key="previewSet" type="integer" defaultValue="0">
+                    <caption>Preview set</caption>
+                    <description
+                    >Position of the breakpoint set that design mode shows, starting at 1, to see the page as it looks at those widths. Use 0 to show all sets and the fallback content below each other. Only affects Studio Pro. Structure mode always shows all sets.</description>
+                    <prompt>Picks which breakpoint set Studio Pro shows in design mode, or 0 for all sets.</prompt>
+                </property>
+            </propertyGroup>
         </propertyGroup>
     </properties>
 </widget>

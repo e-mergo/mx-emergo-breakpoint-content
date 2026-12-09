@@ -138,6 +138,8 @@ Follow these steps to add the widget to your Mendix project:
 
 In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown. The widget itself is captioned with the measured width and the number of sets, like _Breakpoint Content (Container, 3 sets)_, to tell widgets apart on a page.
 
+To see the page as it looks at the widths of one set, set the _Preview set_ in the Studio Pro group to the position of that set in the list, starting at 1. Design mode then only shows the content of that set. The default of 0 shows all sets and the fallback content. The setting has no effect in the running app, and Structure mode always shows all sets, so the content of every set stays editable there.
+
 Studio Pro checks the configuration and reports when:
 
 -   a set has a maximum width that is not larger than its minimum width;
@@ -145,7 +147,8 @@ Studio Pro checks the configuration and reports when:
 -   a set has no content and no other effect;
 -   fallback content is set, but the sets match all widths;
 -   two sets have the same name;
--   the switch delay is negative.
+-   the switch delay is negative;
+-   the preview set is not the position of a set.
 
 Only fixed widths, names and delays can be checked, as other expressions cannot be evaluated in Studio Pro.
 
