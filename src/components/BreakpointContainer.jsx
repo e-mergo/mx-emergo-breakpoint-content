@@ -1,4 +1,4 @@
-import { createElement, Fragment } from "react";
+import { createElement, Fragment, useState } from "react";
 import classNames from "classnames";
 import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
 import { getDefaultFontSize } from "../util/default-font-size";
@@ -7,6 +7,7 @@ import { useActiveAttribute } from "../util/use-active-attribute";
 import { useChangeAction } from "../util/use-change-action";
 import { useDelayedMatching } from "../util/use-delayed-matching";
 import { useElementMatches } from "../util/use-element-matches";
+import { useFocusRecovery } from "../util/use-focus-recovery";
 import { useKeptMatching } from "../util/use-kept-matching";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
 import { useShownKeys } from "../util/use-shown-keys";
@@ -36,6 +37,9 @@ const FALLBACK_KEY = "fallback";
  *
  * With a switch delay, other sets are only shown once the width stayed in their range for
  * the delay, see {@link useDelayedMatching}.
+ *
+ * When the focused content is removed or hidden by a switch, focus moves to the first
+ * focusable element of the shown content, see {@link useFocusRecovery}.
  *
  * The names of the shown sets are set as the `data-breakpoint` attribute, for styling.
  *
@@ -80,7 +84,9 @@ export function BreakpointContainer({
     // The container is measured in pixels, so convert widths in em like media queries do
     const pixelsPerUnit = !isViewport && "em" === unit ? getDefaultFontSize() : 1;
     const toPixels = value => (undefined === value ? undefined : value * pixelsPerUnit);
-    const [ref, containerMatches] = useElementMatches(
+    const [element, setElement] = useState(null);
+    const containerMatches = useElementMatches(
+        element,
         // Wait for the selector, to measure the right element from the start
         !isViewport && !(isParent && isParentSelectorLoading),
         breakpoints.map(breakpoint => ({
@@ -121,6 +127,9 @@ export function BreakpointContainer({
     const isHideMode = "hide" === inactiveContent;
     const keptKeys = useShownKeys(isHideMode, visibleKeys);
 
+    // Keep keyboard users in place when the focused content is switched away
+    useFocusRecovery(element, visibleKeys.join(","));
+
     // Content of the sets in list order, with the fallback content last
     const nodes = [
         ...breakpoints.map(breakpoint => [breakpoint.key, breakpoint.content]),
@@ -157,7 +166,7 @@ export function BreakpointContainer({
 
     return (
         <div
-            ref={ref}
+            ref={setElement}
             data-breakpoint={breakpointNames || undefined}
             className={classNames(
                 "widget-breakpoint-content",

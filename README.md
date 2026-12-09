@@ -93,6 +93,10 @@ When the shown breakpoint sets or the fallback content have no widgets, the widg
 
 In Parent element mode the widget is hidden instead, as it needs its element to find the measured parent. In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
 
+### Keyboard focus
+
+When the content that has focus is removed or hidden because other content is shown, like when the window is resized or the page is zoomed, focus moves to the first focusable element of the shown content, such as a button, link or input. Keyboard and screen reader users then keep their place in the widget, instead of starting over at the top of the page. When focus moved elsewhere already, or the shown content has nothing to focus, focus is left as it is. Content that loads its data after the switch, like a list view, is not yet focusable at that moment.
+
 ### Visibility
 
 Set the visibility of the widget like any other widget.

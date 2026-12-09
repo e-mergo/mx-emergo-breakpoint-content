@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { isWidthInRange } from "./breakpoints";
 import { createElementWidthStore } from "./element-width-store";
 
@@ -49,8 +49,7 @@ const getMeasuredElement = (element, isParent, parentSelector) => {
 /**
  * Hook that returns whether the content width of an element is in each of a list of ranges
  *
- * The returned ref callback must be set on the widget element. That element, or one of
- * its ancestors, is observed for resizes, but the component only re-renders when a range starts or
+ * The widget element, or one of its ancestors, is observed for resizes, but the component only re-renders when a range starts or
  * stops matching, not on every resize. The matches are undefined until the element
  * is mounted, which is measured before the browser paints. After that the width comes
  * from one resize observer, so renders do not read the layout, see {@link createElementWidthStore}.
@@ -61,15 +60,15 @@ const getMeasuredElement = (element, isParent, parentSelector) => {
  *
  * @since 1.0.0
  *
- * @param  {Boolean} isEnabled      Whether to measure the element.
- * @param  {Array}   ranges         Ranges with `minWidth` and `maxWidth` in pixels.
- * @param  {Boolean} isParent       Whether to measure an ancestor instead of the element itself.
- * @param  {String}  parentSelector CSS selector of the ancestor, or empty for the direct parent.
- * @param  {Boolean} isWidthExposed Whether to set the measured width as CSS custom properties.
- * @return {Array}   Ref callback for the widget element and whether each range matches
+ * @param  {HTMLElement} element        Widget element, or null while not mounted.
+ * @param  {Boolean}     isEnabled      Whether to measure the element.
+ * @param  {Array}       ranges         Ranges with `minWidth` and `maxWidth` in pixels.
+ * @param  {Boolean}     isParent       Whether to measure an ancestor instead of the element itself.
+ * @param  {String}      parentSelector CSS selector of the ancestor, or empty for the direct parent.
+ * @param  {Boolean}     isWidthExposed Whether to set the measured width as CSS custom properties.
+ * @return {Array}       Whether each range matches, or undefined while not measured
  */
-export function useElementMatches(isEnabled, ranges, isParent, parentSelector, isWidthExposed) {
-    const [element, setElement] = useState(null);
+export function useElementMatches(element, isEnabled, ranges, isParent, parentSelector, isWidthExposed) {
     const observedElement = useMemo(
         () => (isEnabled && element ? getMeasuredElement(element, isParent, parentSelector) : null),
         [isEnabled, element, isParent, parentSelector]
@@ -138,5 +137,5 @@ export function useElementMatches(isEnabled, ranges, isParent, parentSelector, i
         };
     }, [isWidthExposed, widthStore, element]);
 
-    return [setElement, matches];
+    return matches;
 }
