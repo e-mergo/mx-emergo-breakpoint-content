@@ -5,6 +5,7 @@ import { getDefaultFontSize } from "../util/default-font-size";
 import { hasContent } from "../util/has-content";
 import { useActiveAttribute } from "../util/use-active-attribute";
 import { useChangeAction } from "../util/use-change-action";
+import { useDelayedMatching } from "../util/use-delayed-matching";
 import { useElementMatches } from "../util/use-element-matches";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
 import { useShownKeys } from "../util/use-shown-keys";
@@ -31,6 +32,9 @@ const FALLBACK_KEY = "fallback";
  * to find the measured parent. In container mode the element stays to measure its
  * width, marked with an empty class.
  *
+ * With a switch delay, other sets are only shown once the width stayed in their range for
+ * the delay, see {@link useDelayedMatching}.
+ *
  * The names of the shown sets are set as the `data-breakpoint` attribute, for styling.
  *
  * @since 1.0.0
@@ -42,6 +46,7 @@ const FALLBACK_KEY = "fallback";
  * @param {Boolean}   options.isParentSelectorLoading Whether the parent selector is still loading.
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove" or "hide".
+ * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
  * @param {Array}     options.breakpoints     Breakpoint sets with `key`, `position`, `name`, `minWidth`, `maxWidth`, `activeClass`, `content`, `isLoading` and `isNameLoading`.
  * @param {ReactNode} options.fallbackContent Content rendered when no set matches.
@@ -57,6 +62,7 @@ export function BreakpointContainer({
     isParentSelectorLoading,
     matchMode,
     inactiveContent,
+    switchDelay,
     unit,
     breakpoints,
     fallbackContent,
@@ -88,7 +94,8 @@ export function BreakpointContainer({
     const matches = isViewport ? viewportMatches : containerMatches;
 
     // Only match once the width is known, to prevent showing the wrong content
-    const matching = undefined === matches ? undefined : getMatchingBreakpoints(breakpoints, matches, matchMode);
+    const currentMatching = undefined === matches ? undefined : getMatchingBreakpoints(breakpoints, matches, matchMode);
+    const matching = useDelayedMatching(breakpoints, currentMatching, switchDelay);
 
     // Only run the action once all sets are known, so it does not run for an intermediate result
     const isSettled = !breakpoints.some(breakpoint => breakpoint.isLoading || breakpoint.isNameLoading);

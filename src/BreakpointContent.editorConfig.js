@@ -1,5 +1,10 @@
 import { hideNestedPropertiesIn, hidePropertiesIn } from "@mendix/pluggable-widgets-tools";
-import { getBreakpointCaption, getDesignTimeRange, parseNameExpression } from "./util/breakpoints";
+import {
+    getBreakpointCaption,
+    getDesignTimeRange,
+    parseNameExpression,
+    parseWidthExpression
+} from "./util/breakpoints";
 import { getFallbackCaption, getFallbackIntervals, getUncoveredParts, toInterval } from "./util/range-coverage";
 import { getRangePreset } from "./util/range-presets";
 
@@ -125,6 +130,15 @@ export function check(values) {
             usedNames.add(name.text);
         }
     });
+
+    // A negative delay switches right away
+    if (parseWidthExpression(values.switchDelay) < 0) {
+        problems.push({
+            property: "switchDelay",
+            severity: "warning",
+            message: "The switch delay is negative, so the content switches right away. Use 0 or more milliseconds."
+        });
+    }
 
     // Report fallback content that is never shown
     if (values.fallbackContent?.widgetCount && 0 === getFallbackIntervals(values.breakpoints, values.unit)?.length) {

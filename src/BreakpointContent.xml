@@ -71,6 +71,12 @@
                         <enumerationValue key="hide">Hide</enumerationValue>
                     </enumerationValues>
                 </property>
+                <property key="switchDelay" type="expression" defaultValue="0" required="false">
+                    <caption>Switch delay</caption>
+                    <description>Time in milliseconds that the width must stay in the range of other breakpoint sets before their content is shown, so content does not switch back and forth while resizing. The first content is shown right away. Use 0 to switch right away.</description>
+                    <prompt>Milliseconds to wait before switching content, to prevent flicker while resizing.</prompt>
+                    <returnType type="Integer" />
+                </property>
             </propertyGroup>
             <propertyGroup caption="Breakpoints">
                 <property key="breakpoints" type="object" isList="true" required="true">

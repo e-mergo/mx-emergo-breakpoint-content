@@ -4,13 +4,13 @@ import { getPresetRange, getRangePreset } from "./util/range-presets";
 import "./ui/BreakpointContent.scss";
 
 /**
- * Return the width in pixels of a width expression
+ * Return the number of a number expression
  *
- * @param  {Object} bound Integer expression value, or undefined when not set.
- * @return {Number} Width in pixels, or undefined when not set or not available
+ * @param  {Object} expression Number expression value, or undefined when not set.
+ * @return {Number} Number, or undefined when not set or not available
  */
-const toWidth = bound => {
-    const value = bound?.value;
+const toNumber = expression => {
+    const value = expression?.value;
 
     // Expression values are Big numbers
     return undefined === value || null === value ? undefined : Number(value.toString());
@@ -39,7 +39,7 @@ const getRange = (breakpoint, unit) => {
 
     return preset
         ? getPresetRange(preset, unit)
-        : { minWidth: toWidth(breakpoint.minWidth), maxWidth: toWidth(breakpoint.maxWidth) };
+        : { minWidth: toNumber(breakpoint.minWidth), maxWidth: toNumber(breakpoint.maxWidth) };
 };
 
 /**
@@ -53,6 +53,7 @@ const getRange = (breakpoint, unit) => {
  * @param {Object}    options.parentSelector  Parent selector expression.
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
+ * @param {Object}    options.switchDelay     Switch delay expression.
  * @param {String}    options.unit            Width unit attribute.
  * @param {Array}     options.breakpoints     Breakpoint sets attribute.
  * @param {ReactNode} options.fallbackContent Fallback content widgets.
@@ -67,6 +68,7 @@ export function BreakpointContent({
     parentSelector,
     matchMode,
     inactiveContent,
+    switchDelay,
     unit,
     breakpoints,
     fallbackContent,
@@ -83,6 +85,7 @@ export function BreakpointContent({
             isParentSelectorLoading={"loading" === parentSelector?.status}
             matchMode={matchMode}
             inactiveContent={inactiveContent}
+            switchDelay={toNumber(switchDelay) || 0}
             unit={unit}
             breakpoints={breakpoints.map((breakpoint, index) => ({
                 key: index,

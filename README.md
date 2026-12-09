@@ -47,6 +47,10 @@ Set what happens to the content of a set that no longer matches the width.
 -   **Remove** This mode takes the content off the page. Its widgets are loaded again when the set matches again, and any state, like unsaved input in a text box that is not linked to an attribute or the scroll position of a list, is lost.
 -   **Hide** This mode keeps the content on the page once it has been shown, and hides it while the set does not match. Input, scroll position and loaded data are kept when the width changes back. Content of a set is only loaded when the set is first shown, so sets that never match are never loaded. Hidden widgets keep running their logic, like refreshing their data.
 
+### Switch delay
+
+Optionally wait before switching to the content of other breakpoint sets. Content only switches once the width stayed in the range of the other sets for the delay, in milliseconds. When the width changes back within the delay, nothing switches. This prevents content from switching back and forth, and reloading, while the window is resized or a side panel opens. The content on page load is shown right away. The Active set attribute, the On change action, the active classes and the `data-breakpoint` attribute follow the shown content. The default of 0 switches right away.
+
 ### Breakpoint sets
 
 Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
@@ -126,9 +130,10 @@ Studio Pro checks the configuration and reports when:
 -   a set is never shown in First matching mode, because the sets before it already match all its widths;
 -   a set has no content and no other effect;
 -   fallback content is set, but the sets match all widths;
--   two sets have the same name.
+-   two sets have the same name;
+-   the switch delay is negative.
 
-Only fixed widths and names can be checked, as other expressions cannot be evaluated in Studio Pro.
+Only fixed widths, names and delays can be checked, as other expressions cannot be evaluated in Studio Pro.
 
 ## Styling
 
@@ -170,7 +175,7 @@ The Range presets use the default Atlas UI breakpoints of 576px, 768px, 992px an
 
 ### Why does the content flicker between two breakpoint sets in Container mode?
 
-In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget.
+In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget. A Switch delay limits how often the content switches, but does not fix the cause.
 
 ### Why does the On change action receive empty values?
 
