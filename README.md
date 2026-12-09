@@ -24,6 +24,10 @@ Set which width is compared with the breakpoints.
 -   **Container** This mode uses the content width of the widget itself, like CSS container queries. Use this mode when the content depends on the space available in a column, sidebar or pop-up rather than on the screen size. The widget then takes the width available to it: the full width of its parent in common layouts, or the space left by the other widgets in a flex row. See Styling.
 -   **Parent element** This mode uses the content width of an element around the widget, like a layout grid column or a container. The width of that element does not depend on the content of the widget, so the content cannot switch back and forth between sets. Set the _Parent selector_ to a CSS selector, like `'.mx-layoutgrid-col'` or `'.sidebar'`, to measure the closest element around the widget that matches it. Leave it empty to measure the direct parent element. When the selector is invalid or matches no element around the widget, the direct parent is measured and a warning is logged in the browser console. Check in the browser that the measured element has the width you expect, as Mendix can place wrapper elements between widgets.
 
+### Expose width
+
+In Container and Parent element mode, optionally set the measured width on the widget as CSS custom properties, so the content can be styled by the width, see Styling. The width is the same width the breakpoint sets are matched on, rounded to whole pixels. The properties are updated directly on the element while the width changes, without re-rendering the content. This option is off by default, because each change of the width makes the browser restyle the content. In Viewport mode the width of the browser window is already available in CSS as `100vw`.
+
 ### Show
 
 Set which breakpoint sets show their content when more than one set matches the width.
@@ -166,6 +170,26 @@ The widget does not add any styling of its own to the content. One CSS custom pr
 ```
 
 Keep a flex basis that does not depend on the content, like `0%` or a fixed width. With `auto`, the widget width follows its content, which can make the content switch between sets.
+
+With _Expose width_ on, the widget sets two CSS custom properties on its element, which the content inherits:
+
+```
+// Measured width in pixels, like 734px
+--widget-breakpoint-content-width
+
+// Measured width as a number, like 734, to use in calculations with other units
+--widget-breakpoint-content-width-value
+```
+
+For example, scale a title with the width:
+
+```css
+.my-title {
+    font-size: clamp(1rem, calc(var(--widget-breakpoint-content-width) * 0.04), 2rem);
+}
+```
+
+Do not set the width of the widget itself, or of the measured element, from these properties, as that changes the measured width again. CSS container queries offer a similar result without the widget: `container-type: inline-size` on an element makes its width available as `cqw` units. That however changes the layout of the element, as its width no longer follows its content.
 
 ## FAQ
 

@@ -39,6 +39,12 @@
                     >Picks which element around the widget is measured, with a CSS selector. Empty measures the direct parent.</prompt>
                     <returnType type="String" />
                 </property>
+                <property key="exposeWidth" type="expression" defaultValue="false" required="false">
+                    <caption>Expose width</caption>
+                    <description>Set the measured width on the widget as the CSS custom properties --widget-breakpoint-content-width, in pixels, and --widget-breakpoint-content-width-value, as a number, so content can be styled by the width.</description>
+                    <prompt>Makes the measured width available to CSS of the content as a custom property.</prompt>
+                    <returnType type="Boolean" />
+                </property>
                 <property key="matchMode" type="enumeration" defaultValue="all">
                     <caption>Show</caption>
                     <description

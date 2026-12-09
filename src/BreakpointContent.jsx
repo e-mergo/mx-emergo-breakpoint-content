@@ -51,6 +51,7 @@ const getRange = (breakpoint, unit) => {
  * @param {Object}    options.style           Mendix widget element styles.
  * @param {String}    options.widthSource     Width source attribute.
  * @param {Object}    options.parentSelector  Parent selector expression.
+ * @param {Object}    options.exposeWidth     Expose width expression.
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
  * @param {Object}    options.switchDelay     Switch delay expression.
@@ -66,6 +67,7 @@ export function BreakpointContent({
     style,
     widthSource,
     parentSelector,
+    exposeWidth,
     matchMode,
     inactiveContent,
     switchDelay,
@@ -83,6 +85,7 @@ export function BreakpointContent({
             widthSource={widthSource}
             parentSelector={parentSelector?.value?.trim()}
             isParentSelectorLoading={"loading" === parentSelector?.status}
+            exposeWidth={true === exposeWidth?.value}
             matchMode={matchMode}
             inactiveContent={inactiveContent}
             switchDelay={toNumber(switchDelay) || 0}

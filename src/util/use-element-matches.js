@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isWidthInRange } from "./breakpoints";
 
 /**
@@ -14,6 +14,10 @@ const getContentWidth = element => {
 
     return element.clientWidth - (parseFloat(computed.paddingLeft) || 0) - (parseFloat(computed.paddingRight) || 0);
 };
+
+// Names of the CSS custom properties that hold the measured width
+const WIDTH_PROPERTY = "--widget-breakpoint-content-width";
+const WIDTH_VALUE_PROPERTY = "--widget-breakpoint-content-width-value";
 
 /**
  * Return the element to measure
@@ -63,15 +67,20 @@ const getMeasuredElement = (element, isParent, parentSelector) => {
  * stops matching, not on every resize. The matches are undefined until the element
  * is mounted, which is measured before the browser paints.
  *
+ * When the width is exposed, the measured width is set on the widget element as CSS custom
+ * properties, in whole pixels. They are set directly on the element, so they do not
+ * re-render the component either.
+ *
  * @since 1.0.0
  *
  * @param  {Boolean} isEnabled      Whether to measure the element.
  * @param  {Array}   ranges         Ranges with `minWidth` and `maxWidth` in pixels.
  * @param  {Boolean} isParent       Whether to measure an ancestor instead of the element itself.
  * @param  {String}  parentSelector CSS selector of the ancestor, or empty for the direct parent.
+ * @param  {Boolean} isWidthExposed Whether to set the measured width as CSS custom properties.
  * @return {Array}   Ref callback for the widget element and whether each range matches
  */
-export function useElementMatches(isEnabled, ranges, isParent, parentSelector) {
+export function useElementMatches(isEnabled, ranges, isParent, parentSelector, isWidthExposed) {
     const [element, setElement] = useState(null);
     const observedElement = useMemo(
         () => (isEnabled && element ? getMeasuredElement(element, isParent, parentSelector) : null),
@@ -117,6 +126,36 @@ export function useElementMatches(isEnabled, ranges, isParent, parentSelector) {
         () => (null === snapshot ? undefined : snapshot.split("").map(match => "1" === match)),
         [snapshot]
     );
+
+    // Set the width before the browser paints, and again on each resize that changes it
+    useLayoutEffect(() => {
+        if (!isWidthExposed || !observedElement || !element) {
+            return undefined;
+        }
+
+        let lastWidth;
+        const update = () => {
+            const width = Math.round(getContentWidth(observedElement));
+
+            if (width !== lastWidth) {
+                lastWidth = width;
+                element.style.setProperty(WIDTH_PROPERTY, `${width}px`);
+                element.style.setProperty(WIDTH_VALUE_PROPERTY, String(width));
+            }
+        };
+
+        update();
+
+        const observer = new ResizeObserver(update);
+
+        observer.observe(observedElement);
+
+        return () => {
+            observer.disconnect();
+            element.style.removeProperty(WIDTH_PROPERTY);
+            element.style.removeProperty(WIDTH_VALUE_PROPERTY);
+        };
+    }, [isWidthExposed, observedElement, element]);
 
     return [setElement, matches];
 }

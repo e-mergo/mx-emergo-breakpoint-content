@@ -24,6 +24,11 @@ export function getProperties(values, defaultProperties, target) {
         hidePropertiesIn(defaultProperties, values, ["parentSelector"]);
     }
 
+    // The viewport width is already available in CSS
+    if ("viewport" === values.widthSource) {
+        hidePropertiesIn(defaultProperties, values, ["exposeWidth"]);
+    }
+
     // Preset ranges have fixed widths
     values.breakpoints.forEach((breakpoint, index) => {
         if (getRangePreset(breakpoint.range)) {

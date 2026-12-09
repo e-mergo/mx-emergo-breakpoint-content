@@ -44,6 +44,7 @@ const FALLBACK_KEY = "fallback";
  * @param {String}    options.widthSource     Either "viewport", "container" or "parent".
  * @param {String}    options.parentSelector  CSS selector of the measured ancestor in parent mode, or empty for the direct parent.
  * @param {Boolean}   options.isParentSelectorLoading Whether the parent selector is still loading.
+ * @param {Boolean}   options.exposeWidth     Whether to set the measured width as CSS custom properties.
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove" or "hide".
  * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
@@ -60,6 +61,7 @@ export function BreakpointContainer({
     widthSource,
     parentSelector,
     isParentSelectorLoading,
+    exposeWidth,
     matchMode,
     inactiveContent,
     switchDelay,
@@ -84,7 +86,9 @@ export function BreakpointContainer({
             maxWidth: toPixels(breakpoint.maxWidth)
         })),
         isParent,
-        parentSelector
+        parentSelector,
+        // The viewport width is already available in CSS
+        !isViewport && exposeWidth
     );
     const viewportMatches = useMediaQueryMatches(
         isViewport ? breakpoints.map(breakpoint => toMediaQuery(breakpoint.minWidth, breakpoint.maxWidth, unit)) : []
