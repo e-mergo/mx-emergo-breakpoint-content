@@ -8,6 +8,13 @@ import {
 import { getFallbackCaption, getFallbackIntervals, getUncoveredParts, toInterval } from "./util/range-coverage";
 import { getRangePreset } from "./util/range-presets";
 
+// Captions of the Measure width of options, as shown in Studio Pro
+const widthSourceCaptions = {
+    viewport: "Viewport",
+    container: "Container",
+    parent: "Parent element"
+};
+
 /**
  * Control visibility of properties in Studio Pro
  *
@@ -214,10 +221,18 @@ export function getPreview(values, isDarkMode, version) {
 /**
  * Return the custom widget caption
  *
- * @param {Object} values
- * @param {String} platform
+ * Shows which width is measured and how many breakpoint sets there are, like
+ * "Breakpoint Content (Container, 3 sets)", to tell widgets apart on a page.
+ *
+ * @since 1.0.0
+ *
+ * @param  {Object} values   Widget property values.
+ * @param  {String} platform Studio Pro platform.
  * @return {String} Custom caption
  */
 export function getCustomCaption(values, platform) {
-    return "Breakpoint Content";
+    const source = widthSourceCaptions[values.widthSource] ?? widthSourceCaptions.viewport;
+    const count = values.breakpoints.length;
+
+    return `Breakpoint Content (${source}, ${count} ${1 === count ? "set" : "sets"})`;
 }

@@ -132,7 +132,7 @@ Follow these steps to add the widget to your Mendix project:
 3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes or grid tiers, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px.
 4. Run the app and resize the browser window.
 
-In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown.
+In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown. The widget itself is captioned with the measured width and the number of sets, like _Breakpoint Content (Container, 3 sets)_, to tell widgets apart on a page.
 
 Studio Pro checks the configuration and reports when:
 
