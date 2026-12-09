@@ -117,6 +117,8 @@ Optionally set an action that runs when the matching breakpoint sets change, for
 
 When the action cannot run at the moment of the change, like while the data it needs is still loading, or while the action from the previous change is still running, it runs as soon as it can, for the latest change only. The action waits until the names and widths of all sets are known, so it does not run for content that is only shown while other sets are loading.
 
+The action only runs when other sets are shown, not when the name of a shown set changes, like when its Name is a dynamic expression. The Active set attribute does follow the new name, so use that attribute when the current name matters, or give the sets fixed names.
+
 ## Usage
 
 Follow these steps to add the widget to your Mendix project:
