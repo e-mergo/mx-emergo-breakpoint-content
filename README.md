@@ -113,7 +113,7 @@ Optionally set the widgets that are shown when no breakpoint set matches the wid
 
 When the shown breakpoint sets or the fallback content have no widgets, the widget is not rendered, so it takes no space and adds no spacing to the page. In the Hide modes of _Inactive content_ the widget is hidden instead, so hidden content keeps its state.
 
-In Parent element mode the widget is hidden instead, as it needs its element to find the measured parent. In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
+In Parent element mode the widget is hidden instead, as it needs its element to find the measured parent. In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty. In a flex or grid layout with a gap, the empty element still adds a gap; see the FAQ.
 
 ### Keyboard focus
 
@@ -250,6 +250,20 @@ Alternatively, use the Custom range with the widths of your theme.
 ### Why does the content flicker between two breakpoint sets in Container mode?
 
 In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget. When the width only changes a little with the content, like by the width of a scroll bar, a Switch tolerance larger than that change stops the flicker. A Switch delay limits how often the content switches, but does not fix the cause.
+
+### Why is there extra space where the empty widget is in Container mode?
+
+In Container mode the widget measures its own width, so it stays on the page while the shown content has no widgets, see Empty content. The empty element has no height, but in a flex or grid layout with a `gap` it is still an item, so the layout adds a gap next to it. In a flex row it also keeps taking the remaining width, so that its width does not depend on its content.
+
+Use Parent element mode to avoid this. The widget is then hidden while it is empty and takes no part in the layout, because it measures an element around it instead. When the widget fills that element, like a layout grid column, the widths are the same as in Container mode. Alternatively, cancel the gap with a negative margin on the empty widget, using the gap of your layout:
+
+```css
+.my-column > .widget-breakpoint-content-empty {
+    margin-top: calc(-1 * var(--my-column-gap));
+}
+```
+
+Do not hide the empty widget with `display: none`. Its width is then 0, so the sets for the smallest widths would match.
 
 ### Why does the On change action receive empty values?
 
