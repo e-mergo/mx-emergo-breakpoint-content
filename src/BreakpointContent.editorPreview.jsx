@@ -19,9 +19,18 @@ import styles from "./ui/BreakpointContent.scss";
  * @param {Array}  options.breakpoints     Breakpoint sets attribute.
  * @param {Object} options.fallbackContent Fallback content widgets.
  * @param {String} options.unit            Width unit attribute.
+ * @param {String} options.presetWidths    Preset widths attribute.
  * @param {Number} options.previewSet      Preview set position, or 0 for all sets.
  */
-export function preview({ class: className, styleObject, breakpoints, fallbackContent, unit, previewSet }) {
+export function preview({
+    class: className,
+    styleObject,
+    breakpoints,
+    fallbackContent,
+    unit,
+    presetWidths,
+    previewSet
+}) {
     const previewIndex = getPreviewSetIndex(previewSet, breakpoints.length);
     const isAllSets = undefined === previewIndex;
 
@@ -32,7 +41,10 @@ export function preview({ class: className, styleObject, breakpoints, fallbackCo
         >
             {breakpoints.map((breakpoint, index) =>
                 isAllSets || index === previewIndex ? (
-                    <breakpoint.content.renderer key={index} caption={getBreakpointCaption(breakpoint, unit)}>
+                    <breakpoint.content.renderer
+                        key={index}
+                        caption={getBreakpointCaption(breakpoint, unit, presetWidths)}
+                    >
                         <div />
                     </breakpoint.content.renderer>
                 ) : null

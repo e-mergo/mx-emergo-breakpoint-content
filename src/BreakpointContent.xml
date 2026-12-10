@@ -66,6 +66,17 @@
                         <enumerationValue key="em">Em</enumerationValue>
                     </enumerationValues>
                 </property>
+                <property key="presetWidths" type="enumeration" defaultValue="atlas">
+                    <caption>Preset widths</caption>
+                    <description
+                    >Widths of the Range presets. Atlas defaults uses the default breakpoints of Atlas UI: 576px, 768px, 992px and 1200px. Theme reads the breakpoints from the --screen-sm, --screen-md, --screen-lg and --screen-xl CSS custom properties of the theme, for themes with other breakpoints. Studio Pro always shows the Atlas defaults.</description>
+                    <prompt
+                    >Atlas defaults uses the standard Atlas UI breakpoints for the presets. Theme uses the breakpoints set in the app theme.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="atlas">Atlas defaults</enumerationValue>
+                        <enumerationValue key="theme">Theme</enumerationValue>
+                    </enumerationValues>
+                </property>
                 <property key="inactiveContent" type="enumeration" defaultValue="remove">
                     <caption>Inactive content</caption>
                     <description

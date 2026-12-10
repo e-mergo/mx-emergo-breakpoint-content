@@ -44,6 +44,15 @@ Set the unit of the breakpoint widths.
 
 In Em, 1em is the default text size of the browser, which is 16px unless the user changed it, like in CSS media queries. Page styles like the font size of the theme do not change it. The Range presets are divided by 16, like 48em for Phone instead of 768px, so at the default text size they match the same widths. Container mode converts the measured width with the same text size.
 
+### Preset widths
+
+Set where the Range presets get their widths. Only shown when a set uses a preset.
+
+-   **Atlas defaults** The presets use the default breakpoints of Atlas UI: 576px, 768px, 992px and 1200px.
+-   **Theme** The presets use the breakpoints of your theme, read from the `--screen-sm`, `--screen-md`, `--screen-lg` and `--screen-xl` CSS custom properties that Atlas UI sets on the page. Use this when your theme changes the breakpoints, so the presets keep matching helper classes and layout grid of your theme. Values in px, em and rem are supported. A breakpoint that is missing or not a width keeps its Atlas UI default, and a warning is logged in the browser console.
+
+Studio Pro cannot read the theme, so with Theme it still shows the Atlas UI defaults in the captions, marked as _(Atlas default)_, and checks the configuration with those widths. See the FAQ on how to change the breakpoints in your theme.
+
 ### Inactive content
 
 Set what happens to the content of a set that no longer matches the width.
@@ -133,7 +142,7 @@ Follow these steps to add the widget to your Mendix project:
 
 1. Download the Widget from the Mendix Marketplace in Studio Pro.
 2. Insert the Widget in a page.
-3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes or grid tiers, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px.
+3. Add one or more breakpoint sets and place widgets in the content of each set. Pick a Range preset for the Atlas UI device sizes or grid tiers, or use Custom widths. The breakpoints of Atlas UI are 576px, 768px, 992px and 1200px, or set _Preset widths_ to Theme to use the breakpoints of your theme.
 4. Run the app and resize the browser window.
 
 In Studio Pro the content of all breakpoint sets is shown below each other, captioned with the range of each set. The caption of the fallback content lists the widths at which it is shown. The widget itself is captioned with the measured width and the number of sets, like _Breakpoint Content (Container, 3 sets)_, to tell widgets apart on a page.
@@ -215,7 +224,18 @@ Do not set the width of the widget itself, or of the measured element, from thes
 
 ### My theme uses other breakpoints than Atlas UI. Can I use the presets?
 
-The Range presets use the default Atlas UI breakpoints of 576px, 768px, 992px and 1200px. When your theme changes the `$screen-sm`, `$screen-md`, `$screen-lg` or `$screen-xl` variables, use the Custom range with the widths of your theme instead.
+Yes. By default the Range presets use the Atlas UI breakpoints of 576px, 768px, 992px and 1200px. Set _Preset widths_ to Theme to use the breakpoints of your theme instead. The widget reads them from the `--screen-sm`, `--screen-md`, `--screen-lg` and `--screen-xl` CSS custom properties.
+
+Atlas UI sets these custom properties from the `$screen-*` Sass variables. Define those variables in `theme/web/exclusion-variables.scss`, because Atlas Core loads that file before it defines its own breakpoints:
+
+```scss
+$screen-md: 800px;
+$screen-lg: 1024px;
+```
+
+Atlas Core then uses your values for the `--screen-*` custom properties, and for the variables it calculates from them, like `$screen-sm-max`. Do not define them in `custom-variables.scss`: Atlas Core loads that file after it has set the custom properties, so `--screen-md` keeps the Atlas UI default.
+
+Alternatively, use the Custom range with the widths of your theme.
 
 ### Why does the content flicker between two breakpoint sets in Container mode?
 

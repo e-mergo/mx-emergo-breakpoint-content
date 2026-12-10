@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { BreakpointContainer } from "./components/BreakpointContainer";
-import { getPresetRange, getRangePreset } from "./util/range-presets";
+import { ATLAS_BREAKPOINTS, getPresetRange, getRangePreset } from "./util/range-presets";
+import { getThemeBreakpoints } from "./util/theme-breakpoints";
 import "./ui/BreakpointContent.scss";
 
 /**
@@ -42,15 +43,16 @@ const getWidthExpressions = breakpoint =>
 /**
  * Return the range of a breakpoint set
  *
- * @param  {Object} breakpoint Breakpoint set attribute.
- * @param  {String} unit       Either "px" or "em".
+ * @param  {Object} breakpoint   Breakpoint set attribute.
+ * @param  {String} unit         Either "px" or "em".
+ * @param  {String} presetWidths Either "atlas" for the Atlas UI defaults or "theme" for the widths of the theme.
  * @return {Object} Range with `minWidth` and `maxWidth` in the unit
  */
-const getRange = (breakpoint, unit) => {
+const getRange = (breakpoint, unit, presetWidths) => {
     const preset = getRangePreset(breakpoint.range);
 
     return preset
-        ? getPresetRange(preset, unit)
+        ? getPresetRange(preset, unit, "theme" === presetWidths ? getThemeBreakpoints() : ATLAS_BREAKPOINTS)
         : { minWidth: toNumber(breakpoint.minWidth), maxWidth: toNumber(breakpoint.maxWidth) };
 };
 
@@ -69,6 +71,7 @@ const getRange = (breakpoint, unit) => {
  * @param {Object}    options.switchDelay     Switch delay expression.
  * @param {String}    options.transition      Switch transition attribute.
  * @param {String}    options.unit            Width unit attribute.
+ * @param {String}    options.presetWidths    Preset widths attribute.
  * @param {Array}     options.breakpoints     Breakpoint sets attribute.
  * @param {ReactNode} options.fallbackContent Fallback content widgets.
  * @param {Object}    options.fallbackClass   Fallback class expression.
@@ -86,6 +89,7 @@ export function BreakpointContent({
     switchDelay,
     transition,
     unit,
+    presetWidths,
     breakpoints,
     fallbackContent,
     fallbackClass,
@@ -109,7 +113,7 @@ export function BreakpointContent({
                 key: index,
                 position: index + 1,
                 name: breakpoint.name?.value ?? "",
-                ...getRange(breakpoint, unit),
+                ...getRange(breakpoint, unit, presetWidths),
                 activeClass: breakpoint.activeClass?.value,
                 content: breakpoint.content,
                 // Each set waits for its own expressions

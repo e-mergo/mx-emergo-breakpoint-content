@@ -155,22 +155,26 @@ export function formatRange(minWidth, maxWidth, unit) {
  * Return the design-time caption of a breakpoint set
  *
  * Combines the name and the range of the set. A string literal name is shown as
- * its text, other name expressions as they are.
+ * its text, other name expressions as they are. Studio Pro cannot read the theme, so
+ * with theme preset widths, the range of a preset is marked as the Atlas UI default.
  *
  * @since 1.0.0
  *
- * @param  {Object} breakpoint Breakpoint set property values from Studio Pro.
- * @param  {String} unit       Either "px" or "em".
+ * @param  {Object} breakpoint   Breakpoint set property values from Studio Pro.
+ * @param  {String} unit         Either "px" or "em".
+ * @param  {String} presetWidths Either "atlas" or "theme".
  * @return {String} Caption
  */
-export function getBreakpointCaption(breakpoint, unit) {
+export function getBreakpointCaption(breakpoint, unit, presetWidths) {
     const { minWidth, maxWidth } = getDesignTimeRange(breakpoint, unit);
+    const preset = getRangePreset(breakpoint.range);
     const range = formatRange(minWidth, maxWidth, unit);
+    const note = preset && "theme" === presetWidths ? " (Atlas default)" : "";
 
     // Label the set with its name, or else with its preset
-    const label = parseNameExpression(breakpoint.name)?.text ?? getRangePreset(breakpoint.range)?.caption;
+    const label = parseNameExpression(breakpoint.name)?.text ?? preset?.caption;
 
-    return undefined === label ? range : `${label}: ${range}`;
+    return undefined === label ? `${range}${note}` : `${label}: ${range}${note}`;
 }
 
 /**

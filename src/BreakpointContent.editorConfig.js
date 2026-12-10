@@ -37,6 +37,11 @@ export function getProperties(values, defaultProperties, target) {
         hidePropertiesIn(defaultProperties, values, ["exposeWidth"]);
     }
 
+    // The preset widths only apply to sets with a preset range
+    if (!values.breakpoints.some(breakpoint => getRangePreset(breakpoint.range))) {
+        hidePropertiesIn(defaultProperties, values, ["presetWidths"]);
+    }
+
     // Preset ranges have fixed widths
     values.breakpoints.forEach((breakpoint, index) => {
         if (getRangePreset(breakpoint.range)) {
@@ -217,7 +222,7 @@ export function getPreview(values, isDarkMode, version) {
                 type: "Selectable",
                 object: breakpoint,
                 child: getDropZonePreview(
-                    getBreakpointCaption(breakpoint, values.unit),
+                    getBreakpointCaption(breakpoint, values.unit, values.presetWidths),
                     breakpoint.content,
                     "Breakpoint content"
                 )
