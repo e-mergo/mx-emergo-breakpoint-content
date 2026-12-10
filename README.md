@@ -4,7 +4,7 @@ Mendix custom widget for rendering widget content between configured breakpoints
 
 **Breakpoint Content** is a Mendix widget created by [E-mergo](https://www.e-mergo.nl). Use this widget to show different widgets depending on the available width. Configure any number of breakpoint sets, each with a minimum width, a maximum width and its own widget content. The widget compares the width of the browser window or of the widget's own container with each set, and only renders the content of the sets that match.
 
-In contrast with hiding content through CSS classes (like Atlas UI's `hide-phone` and `hide-desktop`), content of sets that do not match is not rendered at all. Widgets that are not shown do not load data or run their logic, and form fields are not duplicated on the page. Optionally the widget keeps content on the page once it has been shown, to keep its state when the width changes.
+In contrast with hiding content through CSS classes (like Atlas UI's `hide-phone` and `hide-desktop`), content of sets that do not match is not rendered at all. Widgets that are not shown do not load data or run their logic, and form fields are not duplicated on the page. Optionally the widget keeps content on the page once it has been shown, to keep its state when the width changes, or loads all content up front for instant switches.
 
 This widget is [hosted on GitHub](https://github.com/e-mergo/mx-emergo-breakpoint-content). You can report bugs and discuss features on the [issues page](https://github.com/e-mergo/mx-emergo-breakpoint-content/issues).
 
@@ -59,6 +59,9 @@ Set what happens to the content of a set that no longer matches the width.
 
 -   **Remove** This mode takes the content off the page. Its widgets are loaded again when the set matches again, and any state, like unsaved input in a text box that is not linked to an attribute or the scroll position of a list, is lost.
 -   **Hide** This mode keeps the content on the page once it has been shown, and hides it while the set does not match. Input, scroll position and loaded data are kept when the width changes back. Content of a set is only loaded when the set is first shown, so sets that never match are never loaded. Hidden widgets keep running their logic, like refreshing their data.
+-   **Hide, load all** This mode works like Hide, but also loads the content of every other set and the fallback content, hidden, right after the matching content is shown. The first switch to another set is then instant, with its data already loaded. This makes the page load slower and loads data that may never be shown, so use it for a few sets whose content takes long to load, like a data grid on desktop and a list view on mobile.
+
+In both Hide modes, hidden content has no size. Widgets that measure themselves when they load, like some charts, may need to be redrawn when they are first shown.
 
 ### Switch delay
 
@@ -102,7 +105,7 @@ Optionally set the widgets that are shown when no breakpoint set matches the wid
 
 ### Empty content
 
-When the shown breakpoint sets or the fallback content have no widgets, the widget is not rendered, so it takes no space and adds no spacing to the page. In Hide mode of _Inactive content_ the widget is hidden instead, so hidden content keeps its state.
+When the shown breakpoint sets or the fallback content have no widgets, the widget is not rendered, so it takes no space and adds no spacing to the page. In the Hide modes of _Inactive content_ the widget is hidden instead, so hidden content keeps its state.
 
 In Parent element mode the widget is hidden instead, as it needs its element to find the measured parent. In Container mode the widget must stay on the page to measure its width. It then stays as an element without height, with the **widget-breakpoint-content-empty** class. Use this class to remove spacing, like margins, while the widget is empty.
 
@@ -170,7 +173,7 @@ The widget can be styled through CSS in your project's theme styles.
 -   **widget-breakpoint-content-container** is added to the wrapper element when it measures its own width.
 -   **widget-breakpoint-content-parent** is added to the wrapper element when it measures an element around it.
 -   **widget-breakpoint-content-empty** is added to the wrapper element in Container mode while the shown content has no widgets. See Empty content.
--   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in Hide mode, or with the Fade transition. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
+-   **widget-breakpoint-content-set** wraps the content of each set and of the fallback content in the Hide modes, or with the Fade transition. The wrapper does not take part in the layout (`display: contents`), so the content is laid out as in Remove mode.
 -   **widget-breakpoint-content-set-enter** is added to the wrapper of content that appeared with the last switch, with the Fade transition. Its child elements fade in.
 
 The _Name_ of each shown breakpoint set is set as the `data-breakpoint` attribute of the wrapper element, so you can style per breakpoint without configuring classes:

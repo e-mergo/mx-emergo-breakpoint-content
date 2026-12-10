@@ -1,4 +1,4 @@
-import { createElement, Fragment, useState } from "react";
+import { createElement, Fragment, useEffect, useState } from "react";
 import classNames from "classnames";
 import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
 import { getDefaultFontSize } from "../util/default-font-size";
@@ -29,7 +29,9 @@ const FALLBACK_KEY = "fallback";
  *
  * Each set keeps its key, so content that stays visible across a resize is not
  * remounted. When inactive content is hidden, content stays on the page once it has
- * been shown, in a wrapper that is hidden while its set does not match.
+ * been shown, in a wrapper that is hidden while its set does not match. When all content
+ * is loaded, the content of every set and the fallback content is added the same way,
+ * right after the content that matches first is shown.
  *
  * When the visible sets or the fallback content have no content, the widget is not
  * rendered in viewport mode, or hidden when it keeps hidden content or needs its element
@@ -54,7 +56,7 @@ const FALLBACK_KEY = "fallback";
  * @param {Boolean}   options.isParentSelectorLoading Whether the parent selector is still loading.
  * @param {Boolean}   options.exposeWidth     Whether to set the measured width as CSS custom properties.
  * @param {String}    options.matchMode       Either "all" or "first".
- * @param {String}    options.inactiveContent Either "remove" or "hide".
+ * @param {String}    options.inactiveContent Either "remove", "hide" or "preload".
  * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
  * @param {String}    options.transition      Either "none" or "fade".
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
@@ -128,8 +130,32 @@ export function BreakpointContainer({
         visibleKeys = matching.length ? matching.map(breakpoint => breakpoint.key) : [FALLBACK_KEY];
     }
 
-    const isHideMode = "hide" === inactiveContent;
-    const keptKeys = useShownKeys(isHideMode, visibleKeys);
+    // Content of the sets in list order, with the fallback content last
+    const nodes = [
+        ...breakpoints.map(breakpoint => [breakpoint.key, breakpoint.content]),
+        [FALLBACK_KEY, fallbackContent]
+    ];
+
+    const isPreload = "preload" === inactiveContent;
+    const isHideMode = "hide" === inactiveContent || isPreload;
+    const shownKeys = useShownKeys(isHideMode, visibleKeys);
+
+    // Load the other content after the visible content is shown, so that is not delayed
+    const isVisibleKnown = 0 < visibleKeys.length;
+    const [isAllLoaded, setAllLoaded] = useState(false);
+
+    useEffect(() => {
+        if (!isPreload || !isVisibleKnown) {
+            return undefined;
+        }
+
+        // Wait for the next task, so the browser paints the visible content first
+        const timeout = setTimeout(() => setAllLoaded(true));
+
+        return () => clearTimeout(timeout);
+    }, [isPreload, isVisibleKnown]);
+
+    const keptKeys = isPreload && isAllLoaded ? nodes.map(([key]) => key) : shownKeys;
 
     // Keep keyboard users in place when the focused content is switched away
     useFocusRecovery(element, visibleKeys.join(","));
@@ -138,11 +164,6 @@ export function BreakpointContainer({
     const isFade = "fade" === transition;
     const enteringKeys = useEnteringKeys(isFade, visibleKeys);
 
-    // Content of the sets in list order, with the fallback content last
-    const nodes = [
-        ...breakpoints.map(breakpoint => [breakpoint.key, breakpoint.content]),
-        [FALLBACK_KEY, fallbackContent]
-    ];
     const isEmpty = !nodes.some(([key, node]) => visibleKeys.includes(key) && hasContent(node));
 
     // Without visible content, the widget is not rendered, unless it is needed to keep hidden content

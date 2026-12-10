@@ -80,12 +80,13 @@
                 <property key="inactiveContent" type="enumeration" defaultValue="remove">
                     <caption>Inactive content</caption>
                     <description
-                    >Remove takes the content of a set off the page when it no longer matches. Hide keeps the content on the page once it has been shown, hidden while the set does not match, so input, scroll position and loaded data are kept.</description>
+                    >Remove takes the content of a set off the page when it no longer matches. Hide keeps the content on the page once it has been shown, hidden while the set does not match, so input, scroll position and loaded data are kept. Hide, load all also loads the content of every set and the fallback content hidden from the start, so the first switch is instant, at the cost of a slower page load.</description>
                     <prompt
-                    >Remove unloads content that no longer matches the width. Hide keeps it loaded but hidden, so its state is kept.</prompt>
+                    >Remove unloads content that no longer matches the width. Hide keeps it loaded but hidden, so its state is kept. Hide, load all loads all content up front.</prompt>
                     <enumerationValues>
                         <enumerationValue key="remove">Remove</enumerationValue>
                         <enumerationValue key="hide">Hide</enumerationValue>
+                        <enumerationValue key="preload">Hide, load all</enumerationValue>
                     </enumerationValues>
                 </property>
                 <property key="switchDelay" type="expression" defaultValue="0" required="false">
