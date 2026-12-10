@@ -1,6 +1,6 @@
 import { createElement, Fragment, useEffect, useState } from "react";
 import classNames from "classnames";
-import { getMatchingBreakpoints, toMediaQuery } from "../util/breakpoints";
+import { getToleranceRanges, toMediaQuery } from "../util/breakpoints";
 import { getDefaultFontSize } from "../util/default-font-size";
 import { hasContent } from "../util/has-content";
 import { useActiveAttribute } from "../util/use-active-attribute";
@@ -12,6 +12,7 @@ import { useFocusRecovery } from "../util/use-focus-recovery";
 import { useKeptMatching } from "../util/use-kept-matching";
 import { useMediaQueryMatches } from "../util/use-media-query-matches";
 import { useShownKeys } from "../util/use-shown-keys";
+import { useTolerantMatching } from "../util/use-tolerant-matching";
 
 // Key of the fallback content, which differs from the numeric keys of the sets
 const FALLBACK_KEY = "fallback";
@@ -38,6 +39,10 @@ const FALLBACK_KEY = "fallback";
  * to find the measured parent. In container mode the element stays to measure its
  * width, marked with an empty class.
  *
+ * With a tolerance, shown sets stay shown until the width is past their range by the
+ * tolerance, and other sets only appear once the width is inside their range by the
+ * tolerance, see {@link useTolerantMatching}.
+ *
  * With a switch delay, other sets are only shown once the width stayed in their range for
  * the delay, see {@link useDelayedMatching}. With the fade transition, content that appears
  * with a switch is wrapped like hidden content and fades in, see {@link useEnteringKeys}.
@@ -57,6 +62,7 @@ const FALLBACK_KEY = "fallback";
  * @param {Boolean}   options.exposeWidth     Whether to set the measured width as CSS custom properties.
  * @param {String}    options.matchMode       Either "all" or "first".
  * @param {String}    options.inactiveContent Either "remove", "hide" or "preload".
+ * @param {Number}    options.tolerance       Width past a breakpoint, in the unit, before the content switches.
  * @param {Number}    options.switchDelay     Delay in milliseconds before other sets are shown.
  * @param {String}    options.transition      Either "none" or "fade".
  * @param {String}    options.unit            Unit of the widths, either "px" or "em".
@@ -75,6 +81,7 @@ export function BreakpointContainer({
     exposeWidth,
     matchMode,
     inactiveContent,
+    tolerance,
     switchDelay,
     transition,
     unit,
@@ -90,29 +97,32 @@ export function BreakpointContainer({
     // The container is measured in pixels, so convert widths in em like media queries do
     const pixelsPerUnit = !isViewport && "em" === unit ? getDefaultFontSize() : 1;
     const toPixels = value => (undefined === value ? undefined : value * pixelsPerUnit);
+    // Ranges to match, with their widened and narrowed variants when there is a tolerance
+    const ranges = getToleranceRanges(
+        breakpoints.map(breakpoint => ({ minWidth: breakpoint.minWidth, maxWidth: breakpoint.maxWidth })),
+        tolerance
+    );
+
     const [element, setElement] = useState(null);
     const containerMatches = useElementMatches(
         element,
         // Wait for the selector, to measure the right element from the start
         !isViewport && !(isParent && isParentSelectorLoading),
-        breakpoints.map(breakpoint => ({
-            minWidth: toPixels(breakpoint.minWidth),
-            maxWidth: toPixels(breakpoint.maxWidth)
-        })),
+        ranges.map(range => ({ minWidth: toPixels(range.minWidth), maxWidth: toPixels(range.maxWidth) })),
         isParent,
         parentSelector,
         // The viewport width is already available in CSS
         !isViewport && exposeWidth
     );
     const viewportMatches = useMediaQueryMatches(
-        isViewport ? breakpoints.map(breakpoint => toMediaQuery(breakpoint.minWidth, breakpoint.maxWidth, unit)) : []
+        isViewport ? ranges.map(range => toMediaQuery(range.minWidth, range.maxWidth, unit)) : []
     );
 
-    // Whether each set matches, or undefined while the container is not yet measured
+    // Whether each range matches, or undefined while the container is not yet measured
     const matches = isViewport ? viewportMatches : containerMatches;
 
     // Only match once the width is known, to prevent showing the wrong content
-    const currentMatching = undefined === matches ? undefined : getMatchingBreakpoints(breakpoints, matches, matchMode);
+    const currentMatching = useTolerantMatching(breakpoints, matches, matchMode);
     const keptMatching = useKeptMatching(breakpoints, currentMatching);
     const matching = useDelayedMatching(breakpoints, keptMatching, switchDelay);
 

@@ -63,6 +63,12 @@ Set what happens to the content of a set that no longer matches the width.
 
 In both Hide modes, hidden content has no size. Widgets that measure themselves when they load, like some charts, may need to be redrawn when they are first shown.
 
+### Switch tolerance
+
+Optionally let the content switch only when the width is past a breakpoint by some margin, in the unit of the widget. A shown set stays shown until the width is outside its range by the tolerance, and another set is only shown once the width is inside its range by the tolerance. With sets that meet at 768px and a tolerance of 20, the content switches up at 788px and back down at 748px. Between those widths, the content that is shown stays.
+
+This prevents content from switching back and forth when the width changes by a few pixels around a breakpoint, like when a scroll bar appears with the new content in Container mode. Unlike the Switch delay, it does not wait, so content switches right away once the width is far enough past the breakpoint. The content on page load follows the breakpoints exactly. Ranges with both a minimum and a maximum width use at most a quarter of their width as tolerance for showing their content, so narrow ranges can still be shown. The default of 0 switches exactly at the breakpoints.
+
 ### Switch delay
 
 Optionally wait before switching to the content of other breakpoint sets. Content only switches once the width stayed in the range of the other sets for the delay, in milliseconds. When the width changes back within the delay, nothing switches. This prevents content from switching back and forth, and reloading, while the window is resized or a side panel opens. The content on page load is shown right away. The Active set attribute, the On change action, the active classes and the `data-breakpoint` attribute follow the shown content. The default of 0 switches right away.
@@ -159,10 +165,10 @@ Studio Pro checks the configuration and reports when:
 -   a set has no content and no other effect;
 -   fallback content is set, but the sets match all widths;
 -   two sets have the same name;
--   the switch delay is negative;
+-   the switch tolerance or switch delay is negative;
 -   the preview set is not the position of a set.
 
-Only fixed widths, names and delays can be checked, as other expressions cannot be evaluated in Studio Pro.
+Only fixed widths, names, tolerances and delays can be checked, as other expressions cannot be evaluated in Studio Pro.
 
 ## Styling
 
@@ -242,7 +248,7 @@ Alternatively, use the Custom range with the widths of your theme.
 
 ### Why does the content flicker between two breakpoint sets in Container mode?
 
-In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget. A Switch delay limits how often the content switches, but does not fix the cause.
+In Container mode the widget measures its own width. When its width depends on the content, like in an inline or shrinking flex layout, showing other content changes the width, which can match another set again. Make sure the widget gets its width from its parent. By default the widget fills its parent in common layouts and takes the remaining space in a flex row. When the widget is placed in an inline layout, or its flex sizing is overridden with a basis of `auto`, its width follows its content again. In those layouts, use Parent element mode to measure an element whose width does not depend on the widget. When the width only changes a little with the content, like by the width of a scroll bar, a Switch tolerance larger than that change stops the flicker. A Switch delay limits how often the content switches, but does not fix the cause.
 
 ### Why does the On change action receive empty values?
 

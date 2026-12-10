@@ -170,6 +170,14 @@
                 </property>
             </propertyGroup>
             <propertyGroup caption="Switch">
+                <property key="tolerance" type="expression" defaultValue="0" required="false">
+                    <caption>Switch tolerance</caption>
+                    <description
+                    >Width in the unit of the widget that the width must be past a breakpoint before the content switches. A shown set stays shown until the width is outside its range by the tolerance, and another set is only shown once the width is inside its range by the tolerance. This prevents content from switching back and forth when the width changes by a few pixels around a breakpoint. Use 0 to switch exactly at the breakpoints.</description>
+                    <prompt
+                    >Width past a breakpoint before the content switches, to prevent switching back and forth around a breakpoint.</prompt>
+                    <returnType type="Decimal" />
+                </property>
                 <property key="switchDelay" type="expression" defaultValue="0" required="false">
                     <caption>Switch delay</caption>
                     <description>Time in milliseconds that the width must stay in the range of other breakpoint sets before their content is shown, so content does not switch back and forth while resizing. The first content is shown right away. Use 0 to switch right away.</description>

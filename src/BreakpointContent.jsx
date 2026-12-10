@@ -68,6 +68,7 @@ const getRange = (breakpoint, unit, presetWidths) => {
  * @param {Object}    options.exposeWidth     Expose width expression.
  * @param {String}    options.matchMode       Match mode attribute.
  * @param {String}    options.inactiveContent Inactive content attribute.
+ * @param {Object}    options.tolerance       Switch tolerance expression.
  * @param {Object}    options.switchDelay     Switch delay expression.
  * @param {String}    options.transition      Switch transition attribute.
  * @param {String}    options.unit            Width unit attribute.
@@ -86,6 +87,7 @@ export function BreakpointContent({
     exposeWidth,
     matchMode,
     inactiveContent,
+    tolerance,
     switchDelay,
     transition,
     unit,
@@ -106,6 +108,7 @@ export function BreakpointContent({
             exposeWidth={true === exposeWidth?.value}
             matchMode={matchMode}
             inactiveContent={inactiveContent}
+            tolerance={Math.max(0, toNumber(tolerance) || 0)}
             switchDelay={toNumber(switchDelay) || 0}
             transition={transition}
             unit={unit}

@@ -19,6 +19,88 @@ export function isWidthInRange(width, minWidth, maxWidth) {
 }
 
 /**
+ * Return the ranges to match, with the tolerance variants of each range
+ *
+ * Without tolerance, the ranges are returned as they are. With tolerance, the list holds
+ * three variants of the ranges, in this order: the ranges themselves, the ranges widened
+ * by the tolerance on both sides, and the ranges narrowed by the tolerance on both sides.
+ * A shown set stays shown until the width leaves its widened range, and a set that is
+ * not shown only appears once the width is in its narrowed range, see {@link getTolerantMatching}.
+ *
+ * A bounded range is narrowed by at most a quarter of its width, so it can still match.
+ * A widened minimum of 0 or less is left out, as it matches every width.
+ *
+ * @since 1.0.0
+ *
+ * @param  {Array}  ranges    Ranges with `minWidth` and `maxWidth`.
+ * @param  {Number} tolerance Tolerance in the unit of the widths, or 0 for none.
+ * @return {Array}  Ranges with `minWidth` and `maxWidth`
+ */
+export function getToleranceRanges(ranges, tolerance) {
+    if (!(0 < tolerance)) {
+        return ranges;
+    }
+
+    const shift = (value, amount) => (undefined === value ? undefined : value + amount);
+
+    const widened = ranges.map(({ minWidth, maxWidth }) => {
+        const min = shift(minWidth, -tolerance);
+
+        return { minWidth: undefined !== min && 0 >= min ? undefined : min, maxWidth: shift(maxWidth, tolerance) };
+    });
+
+    const narrowed = ranges.map(({ minWidth, maxWidth }) => {
+        const isBounded = undefined !== minWidth && undefined !== maxWidth;
+        const amount = isBounded ? Math.min(tolerance, Math.max(0, maxWidth - minWidth) / 4) : tolerance;
+
+        return { minWidth: shift(minWidth, amount), maxWidth: shift(maxWidth, -amount) };
+    });
+
+    return [...ranges, ...widened, ...narrowed];
+}
+
+/**
+ * Return the matching breakpoint sets, with tolerance
+ *
+ * Uses the matches of the ranges from {@link getToleranceRanges}. The shown sets are kept
+ * while they are still the result when shown sets use their widened range and other sets
+ * their narrowed range. So shown sets stay until the width is past their range by the
+ * tolerance, and other sets only take over once the width is inside their range by the
+ * tolerance. Otherwise, like after a large jump in width, the sets that match the ranges
+ * themselves are returned, which never leaves a gap or overlap between adjacent sets.
+ * Without shown sets yet, the ranges themselves are used, so the first content follows
+ * the width exactly.
+ *
+ * @since 1.0.0
+ *
+ * @param  {Array}  breakpoints Breakpoint sets with `key`.
+ * @param  {Array}  matches     Whether each range from {@link getToleranceRanges} matches.
+ * @param  {String} matchMode   Either "all" or "first".
+ * @param  {String} shownKeys   Keys of the shown sets, see {@link getMatchingKeys}, or undefined when none were shown yet.
+ * @return {Array}  Matching breakpoint sets, or undefined when not yet known
+ */
+export function getTolerantMatching(breakpoints, matches, matchMode, shownKeys) {
+    const count = breakpoints.length;
+    const exactMatching = getMatchingBreakpoints(breakpoints, matches.slice(0, count), matchMode);
+
+    // Without tolerance there is one range per set, and without shown sets there is nothing to keep
+    if (matches.length === count || undefined === shownKeys) {
+        return exactMatching;
+    }
+
+    const keyList = shownKeys ? shownKeys.split(",") : [];
+    const tolerantMatching = getMatchingBreakpoints(
+        breakpoints,
+        breakpoints.map((breakpoint, index) =>
+            keyList.includes(String(breakpoint.key)) ? matches[count + index] : matches[2 * count + index]
+        ),
+        matchMode
+    );
+
+    return shownKeys === getMatchingKeys(tolerantMatching) ? tolerantMatching : exactMatching;
+}
+
+/**
  * Return the media query that matches the viewport widths of a breakpoint set
  *
  * Uses the range syntax, so the maximum width is exclusive like in {@link isWidthInRange}.

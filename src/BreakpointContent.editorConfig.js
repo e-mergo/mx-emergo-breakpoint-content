@@ -158,6 +158,16 @@ export function check(values) {
         });
     }
 
+    // A negative tolerance switches exactly at the breakpoints
+    if (parseWidthExpression(values.tolerance) < 0) {
+        problems.push({
+            property: "tolerance",
+            severity: "warning",
+            message:
+                "The switch tolerance is negative, so the content switches exactly at the breakpoints. Use 0 or more."
+        });
+    }
+
     // Report a preview set that does not exist, as design mode then shows all sets
     const count = values.breakpoints.length;
     const previewSet = values.previewSet;
