@@ -8,6 +8,7 @@ import {
 import { getFallbackCaption, getFallbackIntervals, getUncoveredParts, toInterval } from "./util/range-coverage";
 import { getPreviewSetIndex } from "./util/preview-set";
 import { getRangePreset } from "./util/range-presets";
+import { getSelectorProblem } from "./util/selector-check";
 
 // Captions of the Measure width of options, as shown in Studio Pro
 const widthSourceCaptions = {
@@ -161,6 +162,17 @@ export function check(values) {
             severity: "warning",
             message: "The switch delay is negative, so the content switches right away. Use 0 or more milliseconds."
         });
+    }
+
+    // Check a fixed parent selector, as far as possible without a page
+    const parentSelector = parseNameExpression(values.parentSelector);
+    const selectorProblem =
+        "parent" === values.widthSource && parentSelector?.isLiteral
+            ? getSelectorProblem(parentSelector.text)
+            : undefined;
+
+    if (selectorProblem) {
+        problems.push({ property: "parentSelector", severity: "warning", message: selectorProblem });
     }
 
     // A negative tolerance switches exactly at the breakpoints

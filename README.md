@@ -165,10 +165,11 @@ Studio Pro checks the configuration and reports when:
 -   a set has no content and no other effect;
 -   fallback content is set, but the sets match all widths;
 -   two sets have the same name;
+-   a fixed parent selector is empty, has an unclosed bracket or quote, has a comma or combinator without a selector next to it, or looks like a class name without its dot;
 -   the switch tolerance or switch delay is negative;
 -   the preview set is not the position of a set.
 
-Only fixed widths, names, tolerances and delays can be checked, as other expressions cannot be evaluated in Studio Pro.
+Only fixed widths, names, selectors, tolerances and delays can be checked. Studio Pro has no page to test the parent selector against, so it can only find mistakes in its text, as other expressions cannot be evaluated in Studio Pro.
 
 ## Styling
 
