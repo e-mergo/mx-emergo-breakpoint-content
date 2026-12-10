@@ -55,28 +55,6 @@
                         <enumerationValue key="first">First matching</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="unit" type="enumeration" defaultValue="px">
-                    <caption>Unit</caption>
-                    <description
-                    >Unit of the breakpoint widths. Em follows the text size that the user set in the browser, so larger text switches to a smaller layout earlier. In em, the Range presets are divided by 16, like 48em for 768px.</description>
-                    <prompt
-                    >Pixels uses fixed widths. Em scales the breakpoints with the browser text size, which helps users with larger text.</prompt>
-                    <enumerationValues>
-                        <enumerationValue key="px">Pixels</enumerationValue>
-                        <enumerationValue key="em">Em</enumerationValue>
-                    </enumerationValues>
-                </property>
-                <property key="presetWidths" type="enumeration" defaultValue="atlas">
-                    <caption>Preset widths</caption>
-                    <description
-                    >Widths of the Range presets. Atlas defaults uses the default breakpoints of Atlas UI: 576px, 768px, 992px and 1200px. Theme reads the breakpoints from the --screen-sm, --screen-md, --screen-lg and --screen-xl CSS custom properties of the theme, for themes with other breakpoints. Studio Pro always shows the Atlas defaults.</description>
-                    <prompt
-                    >Atlas defaults uses the standard Atlas UI breakpoints for the presets. Theme uses the breakpoints set in the app theme.</prompt>
-                    <enumerationValues>
-                        <enumerationValue key="atlas">Atlas defaults</enumerationValue>
-                        <enumerationValue key="theme">Theme</enumerationValue>
-                    </enumerationValues>
-                </property>
                 <property key="inactiveContent" type="enumeration" defaultValue="remove">
                     <caption>Inactive content</caption>
                     <description
@@ -89,24 +67,30 @@
                         <enumerationValue key="preload">Hide, load all</enumerationValue>
                     </enumerationValues>
                 </property>
-                <property key="switchDelay" type="expression" defaultValue="0" required="false">
-                    <caption>Switch delay</caption>
-                    <description>Time in milliseconds that the width must stay in the range of other breakpoint sets before their content is shown, so content does not switch back and forth while resizing. The first content is shown right away. Use 0 to switch right away.</description>
-                    <prompt>Milliseconds to wait before switching content, to prevent flicker while resizing.</prompt>
-                    <returnType type="Integer" />
-                </property>
-                <property key="transition" type="enumeration" defaultValue="none">
-                    <caption>Switch transition</caption>
-                    <description
-                    >Fade lets the content that appears after a switch fade in. The content on page load is shown right away. The fade is left out when the user prefers reduced motion.</description>
-                    <prompt>Sets whether content fades in when it switches.</prompt>
-                    <enumerationValues>
-                        <enumerationValue key="none">None</enumerationValue>
-                        <enumerationValue key="fade">Fade</enumerationValue>
-                    </enumerationValues>
-                </property>
             </propertyGroup>
             <propertyGroup caption="Breakpoints">
+                <property key="presetWidths" type="enumeration" defaultValue="atlas">
+                    <caption>Preset widths</caption>
+                    <description
+                    >Widths of the Range presets. Atlas defaults uses the default breakpoints of Atlas UI: 576px, 768px, 992px and 1200px. Theme reads the breakpoints from the --screen-sm, --screen-md, --screen-lg and --screen-xl CSS custom properties of the theme, for themes with other breakpoints. Studio Pro always shows the Atlas defaults.</description>
+                    <prompt
+                    >Atlas defaults uses the standard Atlas UI breakpoints for the presets. Theme uses the breakpoints set in the app theme.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="atlas">Atlas defaults</enumerationValue>
+                        <enumerationValue key="theme">Theme</enumerationValue>
+                    </enumerationValues>
+                </property>
+                <property key="unit" type="enumeration" defaultValue="px">
+                    <caption>Unit</caption>
+                    <description
+                    >Unit of the breakpoint widths. Em follows the text size that the user set in the browser, so larger text switches to a smaller layout earlier. In em, the Range presets are divided by 16, like 48em for 768px.</description>
+                    <prompt
+                    >Pixels uses fixed widths. Em scales the breakpoints with the browser text size, which helps users with larger text.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="px">Pixels</enumerationValue>
+                        <enumerationValue key="em">Em</enumerationValue>
+                    </enumerationValues>
+                </property>
                 <property key="breakpoints" type="object" isList="true" required="true">
                     <caption>Breakpoint sets</caption>
                     <description
@@ -185,6 +169,24 @@
                     <returnType type="String" />
                 </property>
             </propertyGroup>
+            <propertyGroup caption="Switch">
+                <property key="switchDelay" type="expression" defaultValue="0" required="false">
+                    <caption>Switch delay</caption>
+                    <description>Time in milliseconds that the width must stay in the range of other breakpoint sets before their content is shown, so content does not switch back and forth while resizing. The first content is shown right away. Use 0 to switch right away.</description>
+                    <prompt>Milliseconds to wait before switching content, to prevent flicker while resizing.</prompt>
+                    <returnType type="Integer" />
+                </property>
+                <property key="transition" type="enumeration" defaultValue="none">
+                    <caption>Switch transition</caption>
+                    <description
+                    >Fade lets the content that appears after a switch fade in. The content on page load is shown right away. The fade is left out when the user prefers reduced motion.</description>
+                    <prompt>Sets whether content fades in when it switches.</prompt>
+                    <enumerationValues>
+                        <enumerationValue key="none">None</enumerationValue>
+                        <enumerationValue key="fade">Fade</enumerationValue>
+                    </enumerationValues>
+                </property>
+            </propertyGroup>
             <propertyGroup caption="Events">
                 <property key="activeAttribute" type="attribute" required="false">
                     <caption>Active set attribute</caption>
@@ -212,14 +214,14 @@
                     </actionVariables>
                 </property>
             </propertyGroup>
-            <propertyGroup caption="Studio Pro">
-                <property key="previewSet" type="integer" defaultValue="0">
-                    <caption>Preview set</caption>
-                    <description
-                    >Position of the breakpoint set that design mode shows, starting at 1, to see the page as it looks at those widths. Use 0 to show all sets and the fallback content below each other. Only affects Studio Pro. Structure mode always shows all sets.</description>
-                    <prompt>Picks which breakpoint set Studio Pro shows in design mode, or 0 for all sets.</prompt>
-                </property>
-            </propertyGroup>
+        </propertyGroup>
+        <propertyGroup caption="Studio Pro">
+            <property key="previewSet" type="integer" defaultValue="0">
+                <caption>Preview set</caption>
+                <description
+                >Position of the breakpoint set that Design mode shows, starting at 1, to see the page as it looks at those widths. Use 0 to show all sets and the fallback content below each other. Only affects Studio Pro. Structure mode always shows all sets.</description>
+                <prompt>Picks which breakpoint set Studio Pro shows in Design mode, or 0 for all sets.</prompt>
+            </property>
         </propertyGroup>
     </properties>
 </widget>
