@@ -81,7 +81,7 @@ Optionally let content fade in when it switches. With **Fade**, the content that
 
 Add a breakpoint set for each range of widths that shows its own content. Each set has these properties:
 
--   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action, set as the `data-breakpoint` attribute of the widget while the set is shown (see Styling), and shown in Studio Pro. Studio Pro warns when two sets have the same name.
+-   **Name** An optional name for the set, like `'Mobile'`. The name is passed to the On change action, set as the `data-breakpoint` attribute of the widget while the set is shown (see Styling), and shown in Studio Pro. Studio Pro warns when two sets have the same name. When more than one set is shown, the names are separated by commas in the On change action and the Active set attribute, but by spaces in the `data-breakpoint` attribute, so CSS can match one of them with the `~=` selector. Use names without commas or spaces, so the lists can be split again.
 -   **Range** The widths at which the content is shown. Pick a preset that follows the device sizes or the layout grid of Atlas UI, or Custom to set the minimum and maximum width yourself. Studio Pro shows the widths of each preset. The device presets match the Atlas helper classes like `hide-phone`:
     -   **Phone** below 768px
     -   **Tablet** from 768px up to 992px
