@@ -279,6 +279,6 @@ Requests for additional features can be posted in the widget's GitHub repository
 
 ## Changelog
 
-#### 1.0.0 - Unreleased - Mendix 11.6.0
+#### 1.0.0 - 20261210 - Mendix 11.6.0
 
 -   Initial release.
