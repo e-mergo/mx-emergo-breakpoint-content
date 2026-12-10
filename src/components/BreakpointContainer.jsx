@@ -71,6 +71,7 @@ const FALLBACK_KEY = "fallback";
  * @param {String}    options.fallbackClass   Class names added when no set matches.
  * @param {Object}    options.activeAttribute Attribute set to the matching sets, or undefined when not set.
  * @param {Object}    options.onChange        Action run when the matching sets change, or undefined when not set.
+ * @param {Boolean}   options.runOnFirstShow  Whether the action runs for the first matching sets, or undefined while not known.
  */
 export function BreakpointContainer({
     className,
@@ -89,7 +90,8 @@ export function BreakpointContainer({
     fallbackContent,
     fallbackClass,
     activeAttribute,
-    onChange
+    onChange,
+    runOnFirstShow
 }) {
     const isViewport = "viewport" === widthSource;
     const isParent = "parent" === widthSource;
@@ -131,7 +133,7 @@ export function BreakpointContainer({
 
     // Set the attribute before the action runs, so the action can use the new value
     useActiveAttribute(activeAttribute, isSettled ? matching : undefined);
-    useChangeAction(onChange, isSettled ? matching : undefined);
+    useChangeAction(onChange, isSettled ? matching : undefined, runOnFirstShow);
 
     // Keys of the visible content: the matching sets, or else the fallback content
     let visibleKeys = [];

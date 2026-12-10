@@ -135,7 +135,7 @@ The attribute is set once the names and widths of all sets are known, and only w
 
 ### Events: On change
 
-Optionally set an action that runs when the matching breakpoint sets change, for example to store the current layout in an attribute or to close a sidebar when the layout switches to mobile. The action also runs once when the widget is first shown, so the app always knows which set is shown. The action receives these variables:
+Optionally set an action that runs when the matching breakpoint sets change, for example to store the current layout in an attribute or to close a sidebar when the layout switches to mobile. The action also runs once when the widget is first shown, so the app always knows which set is shown. Set _Run on first show_ to false to only run the action when the shown sets change, like when it should only react to the user resizing the window. The Active set attribute is set on first show either way. The action receives these variables:
 
 -   **Position** The position of the first matching set in the list, starting at 1, or 0 when the fallback content is shown.
 -   **Name** The name of the first matching set, or empty when the fallback content is shown.

@@ -78,6 +78,7 @@ const getRange = (breakpoint, unit, presetWidths) => {
  * @param {Object}    options.fallbackClass   Fallback class expression.
  * @param {Object}    options.activeAttribute Active set attribute.
  * @param {Object}    options.onChange        On change action.
+ * @param {Object}    options.runOnFirstShow  Run on first show expression.
  */
 export function BreakpointContent({
     class: className,
@@ -96,7 +97,8 @@ export function BreakpointContent({
     fallbackContent,
     fallbackClass,
     activeAttribute,
-    onChange
+    onChange,
+    runOnFirstShow
 }) {
     return (
         <BreakpointContainer
@@ -129,6 +131,7 @@ export function BreakpointContent({
             fallbackClass={fallbackClass?.value}
             activeAttribute={activeAttribute}
             onChange={onChange}
+            runOnFirstShow={isPending(runOnFirstShow) ? undefined : false !== runOnFirstShow?.value}
         />
     );
 }

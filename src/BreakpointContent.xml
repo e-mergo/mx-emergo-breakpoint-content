@@ -212,7 +212,7 @@
                 <property key="onChange" type="action" required="false">
                     <caption>On change</caption>
                     <description
-                    >Runs when the matching breakpoint sets change, and once when the widget is first shown. Position is the position of the first matching set in the list, starting at 1, or 0 when the fallback content is shown. Name is the name of that set. Names lists the names of all matching sets, separated by commas.</description>
+                    >Runs when the matching breakpoint sets change, and once when the widget is first shown unless Run on first show is false. Position is the position of the first matching set in the list, starting at 1, or 0 when the fallback content is shown. Name is the name of that set. Names lists the names of all matching sets, separated by commas.</description>
                     <prompt
                     >Runs an action when the shown breakpoint set changes, with the position and name of the shown set.</prompt>
                     <actionVariables>
@@ -220,6 +220,13 @@
                         <actionVariable key="name" type="String" caption="Name" />
                         <actionVariable key="names" type="String" caption="Names" />
                     </actionVariables>
+                </property>
+                <property key="runOnFirstShow" type="expression" defaultValue="true" required="false">
+                    <caption>Run on first show</caption>
+                    <description
+                    >Whether the On change action also runs once when the widget is first shown, for the first matching sets. Use false to only run the action when the shown sets change. The Active set attribute is always set.</description>
+                    <prompt>Sets whether the On change action runs when the page loads, or only on later switches.</prompt>
+                    <returnType type="Boolean" />
                 </property>
             </propertyGroup>
         </propertyGroup>

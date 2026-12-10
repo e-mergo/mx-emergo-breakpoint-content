@@ -37,6 +37,11 @@ export function getProperties(values, defaultProperties, target) {
         hidePropertiesIn(defaultProperties, values, ["exposeWidth"]);
     }
 
+    // The first run only applies to the action
+    if (!values.onChange) {
+        hidePropertiesIn(defaultProperties, values, ["runOnFirstShow"]);
+    }
+
     // The preset widths only apply to sets with a preset range
     if (!values.breakpoints.some(breakpoint => getRangePreset(breakpoint.range))) {
         hidePropertiesIn(defaultProperties, values, ["presetWidths"]);
